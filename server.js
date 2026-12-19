@@ -132,8 +132,8 @@ async function startWaSession(deviceId, phoneDigits) {
         if (user) { user.waLinked = false; save(); }
         try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
         console.log('WA logged out', deviceId);
-      } else {
-        // reconnect quietly
+      } else if (authState.creds.registered) {
+        // reconnect quietly (only for already-linked numbers)
         setTimeout(() => { startWaSession(deviceId, null).catch(() => {}); }, 5000);
       }
     }
@@ -173,7 +173,11 @@ async function startWaSession(deviceId, phoneDigits) {
 (async () => {
   try {
     for (const deviceId of fs.readdirSync(SESSIONS_DIR)) {
-      if (fs.existsSync(path.join(SESSIONS_DIR, deviceId, 'creds.json'))) {
+      const credsFile = path.join(SESSIONS_DIR, deviceId, 'creds.json');
+      if (!fs.existsSync(credsFile)) continue;
+      let registered = false;
+      try { registered = !!JSON.parse(fs.readFileSync(credsFile, 'utf8')).registered; } catch {}
+      if (registered) {
         startWaSession(deviceId, null).catch((e) => console.error('WA reconnect failed', deviceId, e.message));
       }
     }
@@ -380,6 +384,19 @@ const server = http.createServer(async (req, res) => {
         });
         const user = state.users[body.deviceId];
         return sendJSON(res, 200, { username: user ? user.username : null, threads });
+      }
+      if (body.action === 'delete-user') {
+        const u = state.users[body.deviceId];
+        if (u) {
+          for (const id of u.claimedIds || []) delete state.claims[id];
+          delete state.users[body.deviceId];
+          delete state.conversations[body.deviceId];
+          const entry = waSessions.get(body.deviceId);
+          if (entry && entry.sock) { try { entry.sock.end(); } catch {} waSessions.delete(body.deviceId); }
+          try { fs.rmSync(path.join(SESSIONS_DIR, body.deviceId), { recursive: true, force: true }); } catch {}
+          save();
+        }
+        return sendJSON(res, 200, { ok: true, removed: u ? 1 : 0 });
       }
       if (body.action === 'unclaim') {
         const id = Number(body.leadId);
