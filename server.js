@@ -94,9 +94,15 @@ async function startWaSession(deviceId, phoneDigits) {
   const { state: authState, saveCreds } = await useMultiFileAuthState(dir);
   const entry = { sock: null, connecting: true, pairingCode: null, pairingError: null };
   waSessions.set(deviceId, entry);
+  let waVersion;
+  try {
+    const v = await B.fetchLatestBaileysVersion();
+    waVersion = v.version;
+  } catch {}
   let sock;
   try {
     sock = makeWASocket({
+      version: waVersion,
       auth: authState,
       logger: silentLogger,
       printQRInTerminal: false,
@@ -112,13 +118,17 @@ async function startWaSession(deviceId, phoneDigits) {
   sock.ev.on('creds.update', saveCreds);
 
   if (phoneDigits && !authState.creds.registered) {
-    setTimeout(async () => {
-      try {
-        entry.pairingCode = await sock.requestPairingCode(phoneDigits);
-      } catch (e) {
-        entry.pairingError = String((e && e.message) || e);
+    (async () => {
+      for (let attempt = 0; attempt < 4 && !entry.pairingCode; attempt++) {
+        await new Promise((r) => setTimeout(r, attempt === 0 ? 3000 : 4000));
+        try {
+          entry.pairingCode = await sock.requestPairingCode(phoneDigits);
+          entry.pairingError = null;
+        } catch (e) {
+          entry.pairingError = String((e && e.message) || e);
+        }
       }
-    }, 3000);
+    })();
   }
 
   sock.ev.on('connection.update', (update) => {
@@ -261,8 +271,8 @@ const server = http.createServer(async (req, res) => {
         waSessions.delete(deviceId);
         return sendJSON(res, 503, { error: 'wa-unavailable', detail: String((e && e.message) || e) });
       }
-      // wait for pairing code
-      for (let i = 0; i < 40 && !entry.pairingCode && !entry.pairingError; i++) {
+      // wait for pairing code (retries happen server-side)
+      for (let i = 0; i < 70 && !entry.pairingCode; i++) {
         await new Promise((r) => setTimeout(r, 500));
       }
       if (entry.pairingCode) return sendJSON(res, 200, { ok: true, pairingCode: entry.pairingCode });
