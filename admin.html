@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musa Leads — Admin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f2f7f3; color: #14261a; padding: 18px 14px 60px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 21px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 22px 0 10px; }
+  .row { display: flex; gap: 10px; }
+  input { flex: 1; padding: 13px 14px; border: 1px solid #cfdfd4; border-radius: 12px; font-size: 15px; background: #fff; }
+  button { background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 12px; padding: 13px 20px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .stat { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 16px; }
+  .stat b { font-size: 28px; color: #0b6e35; display: block; }
+  .stat span { font-size: 13px; color: #4a6353; }
+  .item { background: #fff; border: 1px solid #dcebe0; border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
+  .item b { color: #0b6e35; }
+  .muted { color: #4a6353; font-size: 12.5px; }
+  #msg { margin-top: 12px; font-size: 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Musa Leads — Admin Panel</h1>
+  <div class="row">
+    <input id="key" type="password" placeholder="Admin key likho">
+    <button onclick="loadStats()">Dekho</button>
+  </div>
+  <div id="msg"></div>
+  <div id="out"></div>
+</main>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(ts){ if(!ts) return '-'; const d=new Date(ts); return d.toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+async function loadStats(){
+  const key=document.getElementById('key').value.trim();
+  const msg=document.getElementById('msg');
+  if(!key){msg.textContent='Pehle admin key likho.';return;}
+  sessionStorage.setItem('musa-admin-key',key);
+  msg.textContent='Load ho raha hai...';
+  try{
+    const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,action:'stats'})});
+    const d=await r.json();
+    if(!r.ok){msg.textContent='Key ghalat hai.';return;}
+    msg.textContent='';
+    let h=`<div class="stats">
+      <div class="stat"><b>${d.total}</b><span>Total leads upload</span></div>
+      <div class="stat"><b>${d.available}</b><span>Abhi available</span></div>
+      <div class="stat"><b>${d.claimed}</b><span>Users ne le leen</span></div>
+      <div class="stat"><b>${d.usersCount}</b><span>Total users (devices)</span></div>
+    </div>`;
+    h+='<h2>Users — kis ne kitni leads leen</h2>';
+    if(!d.users.length) h+='<div class="item">Abhi kisi user ne lead nahi li.</div>';
+    for(const u of d.users){
+      h+=`<div class="item"><b>${u.claims} leads</b> · User ${esc(String(u.deviceId).slice(0,8))}...<br><span class="muted">Pehli dafa: ${fmt(u.firstSeen)} · Aakhri active: ${fmt(u.lastSeen)}</span></div>`;
+    }
+    h+='<h2>Haal hi mein li gayi leads</h2>';
+    if(!d.recent.length) h+='<div class="item">Abhi koi lead nahi li gayi.</div>';
+    for(const c of d.recent){
+      h+=`<div class="item">#${c.leadId} <b>${esc(c.leadName)}</b> (${esc(c.channel)})<br><span class="muted">User ${esc(String(c.deviceId).slice(0,8))}... · ${fmt(c.ts)} PKT</span></div>`;
+    }
+    document.getElementById('out').innerHTML=h;
+  }catch{ msg.textContent='Masla aa gaya, dobara try karo.'; }
+}
+const saved=sessionStorage.getItem('musa-admin-key');
+if(saved){document.getElementById('key').value=saved;loadStats();}
+</script>
+</body>
+</html>
