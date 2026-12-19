@@ -3,71 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Musa Leads — Admin</title>
+<title>Musa Leads — Admin Panel</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f2f7f3; color: #14261a; padding: 18px 14px 60px; }
-  main { max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 21px; margin-bottom: 14px; }
-  h2 { font-size: 16px; margin: 22px 0 10px; }
-  .row { display: flex; gap: 10px; }
-  input { flex: 1; padding: 13px 14px; border: 1px solid #cfdfd4; border-radius: 12px; font-size: 15px; background: #fff; }
-  button { background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 12px; padding: 13px 20px; font-size: 15px; font-weight: 800; cursor: pointer; }
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
-  .stat { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 16px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #f2f7f3; color: #123524; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 14px 60px; }
+  h1 { font-size: 24px; color: #0b6e35; text-align: center; margin: 10px 0 16px; }
+  .gate { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 20px 18px; }
+  .gate input { width: 100%; padding: 13px; border: 1px solid #cfdfd4; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
+  .gate button, .refresh { width: 100%; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 16px; text-align: center; }
   .stat b { font-size: 28px; color: #0b6e35; display: block; }
-  .stat span { font-size: 13px; color: #4a6353; }
-  .item { background: #fff; border: 1px solid #dcebe0; border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; font-size: 13.5px; line-height: 1.55; word-break: break-word; }
-  .item b { color: #0b6e35; }
-  .muted { color: #4a6353; font-size: 12.5px; }
-  #msg { margin-top: 12px; font-size: 14px; font-weight: 700; }
+  .stat span { font-size: 12.5px; color: #5b7264; }
+  h2 { font-size: 18px; margin: 20px 0 10px; }
+  .user { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .user h3 { font-size: 16px; }
+  .meta { font-size: 13px; color: #5b7264; line-height: 1.6; margin-top: 3px; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-right: 5px; }
+  .b-green { background: #e2f6e8; color: #0b6e35; }
+  .b-red { background: #ffe3e3; color: #a61c1c; }
+  .b-blue { background: #e6f0ff; color: #174ea6; }
+  .row { display: flex; gap: 8px; margin-top: 11px; }
+  .row button { flex: 1; padding: 11px; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+  .btn-chats { background: #0b6e35; color: #fff; border: none; }
+  .btn-exempt { background: #fff; border: 1.5px solid #0b6e35; color: #0b6e35; }
+  .recent { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 6px 16px; }
+  .recent div { padding: 10px 0; border-bottom: 1px solid #eef4f0; font-size: 13.5px; line-height: 1.55; }
+  .recent div:last-child { border-bottom: none; }
+  .thread { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .thread h3 { font-size: 15.5px; margin-bottom: 10px; }
+  .msg { max-width: 85%; padding: 9px 12px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; margin-bottom: 7px; white-space: pre-wrap; word-break: break-word; }
+  .msg.me { background: #d9f5e3; margin-left: auto; border-bottom-right-radius: 4px; }
+  .msg.them { background: #eef2ef; border-bottom-left-radius: 4px; }
+  .msg .t { display: block; font-size: 10.5px; color: #7a8f80; margin-top: 4px; }
+  .back { background: none; border: none; color: #0b6e35; font-size: 15px; font-weight: 800; cursor: pointer; padding: 6px 0 12px; }
+  .empty { text-align: center; color: #5b7264; padding: 30px 16px; font-size: 14.5px; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(80px); background: #123524; color: #fff; padding: 13px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; transition: transform .3s; z-index: 50; max-width: 92vw; text-align: center; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
   <h1>Musa Leads — Admin Panel</h1>
-  <div class="row">
-    <input id="key" type="password" placeholder="Admin key likho">
-    <button onclick="loadStats()">Dekho</button>
-  </div>
-  <div id="msg"></div>
-  <div id="out"></div>
-</main>
+  <div id="app"></div>
+</div>
+<div id="toast"></div>
 <script>
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function fmt(ts){ if(!ts) return '-'; const d=new Date(ts); return d.toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
-async function loadStats(){
-  const key=document.getElementById('key').value.trim();
-  const msg=document.getElementById('msg');
-  if(!key){msg.textContent='Pehle admin key likho.';return;}
-  sessionStorage.setItem('musa-admin-key',key);
-  msg.textContent='Load ho raha hai...';
-  try{
-    const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,action:'stats'})});
-    const d=await r.json();
-    if(!r.ok){msg.textContent='Key ghalat hai.';return;}
-    msg.textContent='';
-    let h=`<div class="stats">
-      <div class="stat"><b>${d.total}</b><span>Total leads upload</span></div>
-      <div class="stat"><b>${d.available}</b><span>Abhi available</span></div>
-      <div class="stat"><b>${d.claimed}</b><span>Users ne le leen</span></div>
-      <div class="stat"><b>${d.usersCount}</b><span>Total users (devices)</span></div>
-    </div>`;
-    h+='<h2>Users — kis ne kitni leads leen</h2>';
-    if(!d.users.length) h+='<div class="item">Abhi kisi user ne lead nahi li.</div>';
-    for(const u of d.users){
-      h+=`<div class="item"><b>${u.claims} leads</b> · User ${esc(String(u.deviceId).slice(0,8))}...<br><span class="muted">Pehli dafa: ${fmt(u.firstSeen)} · Aakhri active: ${fmt(u.lastSeen)}</span></div>`;
-    }
-    h+='<h2>Haal hi mein li gayi leads</h2>';
-    if(!d.recent.length) h+='<div class="item">Abhi koi lead nahi li gayi.</div>';
-    for(const c of d.recent){
-      h+=`<div class="item">#${c.leadId} <b>${esc(c.leadName)}</b> (${esc(c.channel)})<br><span class="muted">User ${esc(String(c.deviceId).slice(0,8))}... · ${fmt(c.ts)} PKT</span></div>`;
-    }
-    document.getElementById('out').innerHTML=h;
-  }catch{ msg.textContent='Masla aa gaya, dobara try karo.'; }
+let key = sessionStorage.getItem('musa-leads-admin-key') || '';
+let STATS = null;
+let view = { name: 'main' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+function fmt(ts) { try { return new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ts || ''; } }
+async function admin(action, extra) {
+  const r = await fetch('/api/admin', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key, action, ...(extra || {}) }),
+  });
+  let d = {}; try { d = await r.json(); } catch {}
+  return { status: r.status, data: d };
 }
-const saved=sessionStorage.getItem('musa-admin-key');
-if(saved){document.getElementById('key').value=saved;loadStats();}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!key || !STATS) {
+    app.innerHTML = `<div class="gate">
+      <input id="k" type="password" placeholder="Admin key likho">
+      <button onclick="login()">Panel Kholo</button>
+    </div>`;
+    return;
+  }
+  if (view.name === 'chats') { app.innerHTML = chatsHtml(); return; }
+  app.innerHTML = mainHtml();
+}
+
+async function login() {
+  key = document.getElementById('k').value.trim();
+  await loadStats(true);
+}
+async function loadStats(fromLogin) {
+  const { status, data } = await admin('stats');
+  if (status === 200) {
+    STATS = data;
+    sessionStorage.setItem('musa-leads-admin-key', key);
+    view = { name: 'main' };
+    render();
+  } else {
+    if (fromLogin) toast('Key ghalat hai.');
+    key = ''; STATS = null; render();
+  }
+}
+
+function mainHtml() {
+  const s = STATS;
+  let h = `<div class="stats">
+    <div class="stat"><b>${s.available}</b><span>leads available</span></div>
+    <div class="stat"><b>${s.claimed}</b><span>leads li gayin</span></div>
+    <div class="stat"><b>${s.total}</b><span>total leads</span></div>
+    <div class="stat"><b>${s.usersCount}</b><span>users</span></div>
+  </div>
+  <button class="refresh" onclick="loadStats()">Refresh Karo</button>
+  <h2>Users (${s.users.length})</h2>`;
+  if (!s.users.length) h += '<div class="empty">Abhi koi user nahi aaya.</div>';
+  for (const u of s.users) {
+    h += `<div class="user">
+      <h3>${esc(u.username)}</h3>
+      <div class="meta">
+        ${u.waLinked ? `<span class="badge b-green">WhatsApp connected ${esc(u.waNumber || '')}</span>` : '<span class="badge b-red">WhatsApp connect nahi</span>'}
+        ${u.exempt ? '<span class="badge b-blue">Baghair link ijazat hai</span>' : ''}
+        <br>Leads leen: <b>${u.claims}</b> · Chats: <b>${u.chats}</b>
+        <br>Last active: ${fmt(u.lastSeen)}
+      </div>
+      <div class="row">
+        <button class="btn-chats" onclick="openChats('${esc(u.deviceId)}')">Chats Dekho</button>
+        <button class="btn-exempt" onclick="toggleExempt('${esc(u.deviceId)}', ${u.exempt ? 'false' : 'true'})">${u.exempt ? 'Link Lazmi Karo' : 'Baghair Link Ijazat Do'}</button>
+      </div>
+    </div>`;
+  }
+  h += '<h2>Haal hi mein li gayi leads</h2><div class="recent">';
+  if (!s.recent.length) h += '<div>Abhi koi lead nahi li gayi.</div>';
+  for (const r of s.recent) {
+    h += `<div><b>${esc(r.username)}</b> ne <b>${esc(r.leadName)}</b> (${esc(r.channel)}) li<br><span style="color:#7a8f80">${fmt(r.ts)}</span></div>`;
+  }
+  h += '</div>';
+  return h;
+}
+
+async function toggleExempt(deviceId, exempt) {
+  const { status, data } = await admin('set-exempt', { deviceId, exempt });
+  if (status === 200) {
+    toast(exempt ? data.username + ' ko baghair WhatsApp link ijazat mil gayi.' : data.username + ' ke liye WhatsApp link lazmi ho gaya.');
+    loadStats();
+  } else toast('Masla hua, dobara try karo.');
+}
+
+let CHATS = null;
+async function openChats(deviceId) {
+  const { status, data } = await admin('conversations', { deviceId });
+  if (status !== 200) { toast('Chats load nahi huin.'); return; }
+  CHATS = data;
+  view = { name: 'chats' };
+  render();
+  window.scrollTo(0, 0);
+}
+function chatsHtml() {
+  let h = `<button class="back" onclick="view={name:'main'};render()">← Wapas</button>
+    <h2>${esc(CHATS.username || 'User')} ki chats</h2>`;
+  if (!CHATS.threads.length) {
+    h += '<div class="empty">Abhi koi chat save nahi hui.<br>Supplier jab lead ko message karega, chat yahan dikhegi.</div>';
+    return h;
+  }
+  for (const t of CHATS.threads) {
+    h += `<div class="thread"><h3>${esc(t.leadName)} <span style="color:#7a8f80;font-weight:600">(${esc(t.channel)}${t.phone ? ' · ' + esc(t.phone) : ''})</span></h3>`;
+    for (const m of t.messages) {
+      h += `<div class="msg ${m.fromMe ? 'me' : 'them'}">${esc(m.text)}<span class="t">${m.fromMe ? 'Supplier' : 'Client'} · ${fmt(m.ts)}</span></div>`;
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+render();
+if (key) loadStats();
 </script>
 </body>
 </html>

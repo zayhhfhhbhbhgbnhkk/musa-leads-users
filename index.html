@@ -3,352 +3,391 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Musa Leads — Website Leads</title>
+<title>Musa Leads</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f2f7f3; color: #14261a; }
-  header { background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-  header h1 { font-size: 22px; letter-spacing: .2px; }
-  header p { font-size: 13px; opacity: .92; margin-top: 3px; }
-  .headrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 720px; margin: 0 auto; }
-  .mybtn { background: #fff; color: #0b6e35; border: none; border-radius: 999px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .mybtn svg { width: 16px; height: 16px; }
-  main { max-width: 720px; margin: 0 auto; padding: 16px 14px 60px; }
-  .avail { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .avail b { font-size: 26px; color: #0b6e35; }
-  .avail span { font-size: 13px; color: #4a6353; }
-  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #0b6e35; font-weight: 700; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #12a150; animation: pulse 1.6s infinite; }
-  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(18,161,80,.5)} 70%{box-shadow:0 0 0 8px rgba(18,161,80,0)} 100%{box-shadow:0 0 0 0 rgba(18,161,80,0)} }
-  .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .chbtn { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 18px 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
-  .chbtn:active { transform: scale(.98); }
-  .chbtn .ic { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; }
-  .chbtn .ic svg { width: 22px; height: 22px; }
-  .chbtn .nm { font-weight: 800; font-size: 16px; }
-  .chbtn .ct { font-size: 13px; color: #4a6353; }
-  .chbtn .ct b { color: #0b6e35; font-size: 15px; }
-  .back { background: none; border: none; color: #0b6e35; font-weight: 700; font-size: 15px; cursor: pointer; padding: 6px 0 12px; display: flex; align-items: center; gap: 6px; }
-  .back svg { width: 18px; height: 18px; }
-  h2.title { font-size: 19px; margin-bottom: 12px; }
-  .country { width: 100%; background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 15px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 15px; font-weight: 700; text-align: left; }
-  .country .n { background: #e7f4ec; color: #0b6e35; border-radius: 999px; padding: 3px 11px; font-size: 13px; }
-  .search { width: 100%; padding: 13px 15px; border: 1px solid #cfdfd4; border-radius: 12px; font-size: 15px; margin-bottom: 12px; background: #fff; }
-  .card { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 15px; margin-bottom: 12px; }
-  .card .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-  .card h3 { font-size: 16px; line-height: 1.3; }
-  .badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
-  .b-create { background: #e7f4ec; color: #0b6e35; }
-  .b-improve { background: #fff3e0; color: #b25e00; }
-  .b-unknown { background: #eceff1; color: #546e7a; }
-  .meta { font-size: 13px; color: #4a6353; margin-top: 5px; line-height: 1.5; }
-  .budget { color: #0b6e35; font-weight: 800; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #f2f7f3; color: #123524; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 60px; }
+  header { text-align: center; padding: 14px 0 6px; }
+  header h1 { font-size: 30px; color: #0b6e35; letter-spacing: .5px; }
+  header p { color: #4a6353; font-size: 14px; margin-top: 4px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; gap: 10px; }
+  .who { font-size: 13.5px; color: #33503d; }
+  .who b { color: #0b6e35; }
+  .mybtn { background: #0b6e35; color: #fff; border: none; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .avail { background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border-radius: 16px; padding: 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .avail b { font-size: 34px; line-height: 1; }
+  .avail span { font-size: 13px; opacity: .92; }
+  .live { background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7dffab; margin-right: 6px; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%{opacity:1} 50%{opacity:.3} 100%{opacity:1} }
+  .gate { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 20px 18px; margin-top: 18px; }
+  .gate h3 { font-size: 18px; margin-bottom: 6px; color: #0b6e35; }
+  .gate p { font-size: 13.5px; color: #4a6353; line-height: 1.6; margin-bottom: 12px; }
+  .gate input { width: 100%; padding: 13px; border: 1px solid #cfdfd4; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
+  .gate button { width: 100%; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .gate button:disabled { opacity: .55; }
+  .code { font-size: 34px; font-weight: 900; letter-spacing: 6px; text-align: center; color: #0b6e35; background: #eef7f0; border: 2px dashed #12a150; border-radius: 14px; padding: 16px 6px; margin: 12px 0; }
+  .steps { font-size: 13.5px; color: #33503d; line-height: 1.75; padding-left: 18px; }
+  .chan { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 16px; margin-bottom: 12px; cursor: pointer; width: 100%; text-align: left; }
+  .chan:active { transform: scale(.99); }
+  .chan .ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .chan .ic svg { width: 26px; height: 26px; }
+  .chan h3 { font-size: 17px; }
+  .chan p { font-size: 13px; color: #5b7264; margin-top: 2px; }
+  .chan .count { margin-left: auto; background: #e7f4ec; color: #0b6e35; font-weight: 800; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  .back { background: none; border: none; color: #0b6e35; font-size: 15px; font-weight: 800; cursor: pointer; padding: 6px 0 12px; }
+  h2.title { font-size: 21px; margin-bottom: 12px; }
+  .search { width: 100%; padding: 13px 15px; border: 1px solid #cfdfd4; border-radius: 12px; font-size: 15px; margin-bottom: 14px; background: #fff; }
+  .country { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 15px 16px; margin-bottom: 10px; cursor: pointer; width: 100%; text-align: left; font-size: 16px; font-weight: 700; color: #123524; }
+  .country span { background: #e7f4ec; color: #0b6e35; border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 800; }
+  .lead { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .lead h3 { font-size: 16.5px; margin-bottom: 5px; }
+  .meta { font-size: 13px; color: #5b7264; line-height: 1.55; }
+  .tags { margin: 9px 0 2px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #eef4f0; color: #33503d; }
+  .tag.create { background: #e2f6e8; color: #0b6e35; }
+  .tag.improve { background: #fff3d6; color: #8a6100; }
+  .tag.budget { background: #e6f0ff; color: #174ea6; }
   .take { width: 100%; margin-top: 12px; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
   .take:disabled { opacity: .55; }
-  .taken-note { margin-top: 12px; background: #e7f4ec; border: 1px solid #bfe3cd; color: #0b6e35; border-radius: 12px; padding: 11px 13px; font-size: 13px; font-weight: 700; }
-  .contact { display: block; text-align: center; margin-top: 10px; background: #14261a; color: #fff; text-decoration: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; }
-  .pitch { margin-top: 10px; background: #f7faf8; border: 1px dashed #b9d4c2; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-  .copy { width: 100%; margin-top: 8px; background: #fff; border: 1.5px solid #0b6e35; color: #0b6e35; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
-  .empty { text-align: center; color: #4a6353; padding: 44px 16px; font-size: 15px; line-height: 1.6; }
-  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(80px); background: #14261a; color: #fff; padding: 13px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; transition: transform .3s; z-index: 50; max-width: 92vw; text-align: center; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .pitch { background: #f6faf7; border: 1px solid #dcebe0; border-radius: 12px; padding: 13px; font-size: 13.5px; line-height: 1.6; margin-top: 12px; white-space: pre-wrap; word-break: break-word; }
+  .contact { display: block; text-align: center; margin-top: 11px; background: #25d366; color: #07351a; text-decoration: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; border: none; width: 100%; cursor: pointer; }
+  .copy { width: 100%; margin-top: 9px; background: #fff; border: 1.5px solid #0b6e35; color: #0b6e35; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .empty { text-align: center; color: #5b7264; padding: 42px 16px; font-size: 15px; line-height: 1.6; }
   .how { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-top: 16px; font-size: 13.5px; line-height: 1.65; color: #33503d; }
   .how b { color: #0b6e35; }
-  .profile { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-  .profile h3 { font-size: 15px; margin-bottom: 4px; }
-  .profile p { font-size: 13px; color: #4a6353; margin-bottom: 10px; line-height: 1.5; }
-  .profile input { width: 100%; padding: 12px 13px; border: 1px solid #cfdfd4; border-radius: 10px; font-size: 15px; margin-bottom: 9px; }
-  .profile button { width: 100%; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
-  .profile .saved { font-size: 13.5px; color: #33503d; }
-  .profile .saved a { color: #0b6e35; font-weight: 800; cursor: pointer; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(80px); background: #123524; color: #fff; padding: 13px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; transition: transform .3s; z-index: 50; max-width: 92vw; text-align: center; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-<header>
-  <div class="headrow">
-    <div>
-      <h1>Musa Leads</h1>
-      <p>Website clients ki fresh leads — jo pehle le, lead usi ki</p>
-    </div>
-    <button class="mybtn" id="myBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      Meri Leads (<span id="myCount">0</span>)
-    </button>
-  </div>
-</header>
-<main id="app"><div class="empty">Leads load ho rahi hain...</div></main>
-<div class="toast" id="toast"></div>
-
+<div class="wrap">
+  <header>
+    <h1>Musa Leads</h1>
+    <p>Website clients ki fresh leads — jo pehle le, lead usi ki</p>
+  </header>
+  <div id="app"><div class="empty">Leads load ho rahi hain…</div></div>
+</div>
+<div id="toast"></div>
 <script>
-const CHANNELS = {
-  whatsapp:  { label: 'WhatsApp',  color: '#1faa55', icon: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5c.5 2 3 4.5 5 5l1.5-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.5-4 0-8.5-4.5-8.5-8.5 0-1.5 1-2.7 2.5-3l1 2.5z" fill="currentColor" stroke="none"/>' },
-  facebook:  { label: 'Facebook',  color: '#1877f2', icon: '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.8v-8.5h2.7l.5-3.5h-3.2V6.8c0-.4.3-.8.8-.8H15z" fill="currentColor" stroke="none"/>' },
-  instagram: { label: 'Instagram', color: '#d62976', icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>' },
-  threads:   { label: 'Threads',   color: '#111111', icon: '<circle cx="12" cy="12" r="9"/><path d="M15.5 9.5c-.6-1.2-1.9-2-3.5-2-2.2 0-4 2-4 4.5s1.8 4.5 4 4.5c1.8 0 3.2-1 3.8-2.6.4-1.1.2-2.4-.7-3.1-.8-.6-2-.5-2.8.2-.7.7-.9 1.8-.5 2.8"/>' },
-  twitter:   { label: 'Twitter / X', color: '#111111', icon: '<path d="M4 4l16 16M20 4L4 20"/>' },
-};
-const STATUS = {
-  CREATE:  ['Website nahi hai', 'b-create'],
-  IMPROVE: ['Website hai — behtar karni hai', 'b-improve'],
-  UNKNOWN: ['Website check karni hai', 'b-unknown'],
-};
+const CHANNELS = [
+  ['whatsapp', 'WhatsApp', '#25d366', '<path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/>'],
+  ['facebook', 'Facebook', '#1877f2', '<path fill="#fff" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/>'],
+  ['instagram', 'Instagram', '#e1306c', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.3" fill="#fff"/>'],
+  ['threads', 'Threads', '#111111', '<path fill="#fff" d="M12 3c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9zm3.6 9.4c-.2-1.7-1.3-2.6-3-2.6-1 0-1.9.4-2.5 1.1l.8.7c.4-.5 1-.8 1.7-.8 1 0 1.7.5 1.9 1.4-.5-.2-1.1-.3-1.7-.3-1.9 0-3.1 1-3.1 2.6 0 1.5 1.1 2.5 2.7 2.5 1.2 0 2.2-.5 2.8-1.5.2.9.9 1.5 1.9 1.5.5 0 1-.2 1.4-.5l-.5-.9c-.2.2-.5.3-.8.3-.6 0-1-.4-1.1-1.1l-.5-2.4zm-3.2 3.5c-.9 0-1.5-.5-1.5-1.3 0-.9.7-1.4 1.9-1.4.6 0 1.2.1 1.7.4-.1 1.3-1 2.3-2.1 2.3z"/>'],
+  ['twitter', 'Twitter / X', '#000000', '<path fill="#fff" d="M17.8 4h2.7l-6 6.8L21.5 20h-5.5l-4.3-5.6L6.7 20H4l6.4-7.3L3.7 4h5.7l3.9 5.1L17.8 4zm-1 14.4h1.5L8.6 5.5H7L16.8 18.4z"/>'],
+];
+const CH_NAME = Object.fromEntries(CHANNELS.map(c => [c[0], c[1]]));
 
 let deviceId = localStorage.getItem('musa-leads-device');
 if (!deviceId) {
-  deviceId = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+  deviceId = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   localStorage.setItem('musa-leads-device', deviceId);
 }
-
+let ME = { registered: false };
 let DATA = { total: 0, claimed: 0, available: 0, leads: [] };
 let MY = [];
 let view = { name: 'home' };
-let profile = null;
-try { profile = JSON.parse(localStorage.getItem('musa-leads-profile') || 'null'); } catch {}
-let editingProfile = false;
+let pairingCode = null;
+let pollTimer = null;
 
-function fillPitch(text) {
-  const name = profile && profile.name ? profile.name : '[Apna Naam]';
-  const number = profile && profile.number ? profile.number : '[Apna Number]';
-  return String(text || '').replaceAll('{{name}}', name).replaceAll('{{number}}', number);
-}
-function profileHtml() {
-  if (profile && profile.name && profile.number && !editingProfile) {
-    return `<div class="profile"><div class="saved">Pitch mein tumhara naam <b>${esc(profile.name)}</b> aur number <b>${esc(profile.number)}</b> jayega. <a onclick="editProfile()">Badlo</a></div></div>`;
-  }
-  return `<div class="profile">
-    <h3>Pehle apna naam aur number likho</h3>
-    <p>Lead ko jo message jayega, us mein yehi naam aur number hoga — taake jawab seedha tumhein aaye.</p>
-    <input id="pName" placeholder="Apna naam (masalan: Ahmed)" value="${esc(profile ? profile.name : '')}">
-    <input id="pNumber" placeholder="Apna WhatsApp number (masalan: 0300 1234567)" value="${esc(profile ? profile.number : '')}">
-    <button onclick="saveProfile()">Save Karo</button>
-  </div>`;
-}
-function editProfile() { editingProfile = true; render(); }
-function saveProfile() {
-  const name = document.getElementById('pName').value.trim();
-  const number = document.getElementById('pNumber').value.trim();
-  if (!name || !number) { toast('Naam aur number dono likho.'); return; }
-  profile = { name, number };
-  localStorage.setItem('musa-leads-profile', JSON.stringify(profile));
-  editingProfile = false;
-  toast('Save ho gaya. Ab pitch mein tumhara naam/number jayega.');
-  render();
-}
-const app = document.getElementById('app');
-
-function esc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3200);
 }
-function icon(ch) {
-  const c = CHANNELS[ch] || CHANNELS.whatsapp;
-  return `<span class="ic" style="background:${c.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg></span>`;
-}
-function backBtn(label) {
-  return `<button class="back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${esc(label)}</button>`;
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let d = {};
+  try { d = await r.json(); } catch {}
+  return { status: r.status, data: d };
 }
 
-async function loadLeads() {
-  const r = await fetch('/api/leads', { cache: 'no-store' });
-  if (!r.ok) throw new Error('load fail');
-  DATA = await r.json();
+async function loadMe() {
+  const { data } = await api('/api/me?deviceId=' + encodeURIComponent(deviceId));
+  ME = data;
+}
+async function load() {
+  try {
+    const { data } = await api('/api/leads');
+    if (data && Array.isArray(data.leads)) DATA = data;
+  } catch {}
+  render();
 }
 async function loadMy() {
-  try {
-    const r = await fetch('/api/my?deviceId=' + encodeURIComponent(deviceId), { cache: 'no-store' });
-    if (r.ok) {
-      const d = await r.json();
-      MY = d.leads || [];
-      document.getElementById('myCount').textContent = MY.length;
-    }
-  } catch {}
+  const { data } = await api('/api/my?deviceId=' + encodeURIComponent(deviceId));
+  MY = data.leads || [];
+  ME = { ...ME, ...data };
 }
+
+function gateHtml() {
+  if (!ME.registered) {
+    return `<div class="gate">
+      <h3>Apna username likho</h3>
+      <p>Leads lene ke liye pehle apna username likhna zaroori hai. Yehi tumhari pehchan hogi.</p>
+      <input id="uname" placeholder="Username (masalan: ahmed123)" autocomplete="off">
+      <button id="unameBtn" onclick="register()">Aage Barho</button>
+    </div>`;
+  }
+  if (!ME.waLinked && !ME.exempt) {
+    let h = `<div class="gate">
+      <h3>Apni WhatsApp connect karo</h3>
+      <p>Leads lene ke liye apni WhatsApp yahan link karni hogi. Message tumhari apni WhatsApp se jayega.</p>`;
+    if (pairingCode) {
+      h += `<div class="code">${esc(pairingCode)}</div>
+      <ol class="steps">
+        <li>Apne phone par WhatsApp kholo</li>
+        <li>Settings → Linked Devices → Link a Device</li>
+        <li>"Link with phone number instead" par tap karo</li>
+        <li>Upar wala code wahan likho</li>
+      </ol>
+      <p style="margin-top:12px">Code lagate hi ye page khud aage barh jayega…</p>`;
+    } else {
+      h += `<input id="wanum" placeholder="Apna WhatsApp number, country code ke saath (masalan: 923001234567)" inputmode="tel">
+      <button id="waBtn" onclick="connectWa()">Pairing Code Lo</button>`;
+    }
+    return h + '</div>';
+  }
+  return '';
+}
+
+async function register() {
+  const username = document.getElementById('uname').value.trim();
+  if (!username) { toast('Username likho.'); return; }
+  const btn = document.getElementById('unameBtn');
+  btn.disabled = true; btn.textContent = 'Save ho raha hai…';
+  const { status, data } = await api('/api/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deviceId, username }),
+  });
+  if (status === 200) { ME = { ...ME, ...data }; toast('Username save ho gaya: ' + username); render(); }
+  else if (data.error === 'username-taken') { toast('Ye username kisi aur ne le liya hai, doosra likho.'); btn.disabled = false; btn.textContent = 'Aage Barho'; }
+  else { toast('Username theek nahi — 3 se 30 harf, sirf letters/numbers.'); btn.disabled = false; btn.textContent = 'Aage Barho'; }
+}
+
+async function connectWa() {
+  const number = document.getElementById('wanum').value.trim();
+  if (!number) { toast('Apna WhatsApp number likho.'); return; }
+  const btn = document.getElementById('waBtn');
+  btn.disabled = true; btn.textContent = 'Code ban raha hai, rukna…';
+  const { status, data } = await api('/api/wa/connect', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deviceId, number }),
+  });
+  if (status === 200 && data.pairingCode) {
+    pairingCode = data.pairingCode;
+    render();
+    startPoll();
+  } else if (status === 200 && data.linked) {
+    ME.waLinked = true; render();
+  } else {
+    toast('Code nahi bana — number country code ke saath theek likho aur dobara try karo.');
+    btn.disabled = false; btn.textContent = 'Pairing Code Lo';
+  }
+}
+
+function startPoll() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    const { data } = await api('/api/wa/status?deviceId=' + encodeURIComponent(deviceId));
+    if (data.linked) {
+      clearInterval(pollTimer); pollTimer = null;
+      pairingCode = null;
+      ME.waLinked = true; ME.waNumber = data.number;
+      toast('WhatsApp connect ho gayi!');
+      load();
+    }
+  }, 3000);
+}
+
+function ready() { return ME.registered && (ME.waLinked || ME.exempt); }
 
 function render() {
-  if (view.name === 'home') return renderHome();
-  if (view.name === 'countries') return renderCountries(view.channel);
-  if (view.name === 'leads') return renderLeads(view.channel, view.country);
-  if (view.name === 'my') return renderMy();
+  const app = document.getElementById('app');
+  if (!ready()) { app.innerHTML = gateHtml(); return; }
+  if (view.name === 'home') app.innerHTML = homeHtml();
+  else if (view.name === 'channel') app.innerHTML = channelHtml(view.channel);
+  else if (view.name === 'country') app.innerHTML = countryHtml(view.channel, view.country);
+  else if (view.name === 'my') app.innerHTML = myHtml();
 }
 
-function renderHome() {
-  const counts = {};
-  for (const l of DATA.leads) counts[l.channel] = (counts[l.channel] || 0) + 1;
-  let h = profileHtml();
+function topbar() {
+  return `<div class="topbar">
+    <div class="who">Username: <b>${esc(ME.username || '')}</b>${ME.waLinked ? '<br>WhatsApp connected' : ''}</div>
+    <button class="mybtn" onclick="goMy()">Meri Leads (${MY.length})</button>
+  </div>`;
+}
+
+function homeHtml() {
+  let h = topbar();
   h += `<div class="avail"><div><b>${DATA.available}</b><br><span>leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
-  h += '<div class="channels">';
-  for (const ch of Object.keys(CHANNELS)) {
-    h += `<button class="chbtn" onclick="openChannel('${ch}')">${icon(ch)}<span class="nm">${CHANNELS[ch].label}</span><span class="ct"><b>${counts[ch] || 0}</b> leads available</span></button>`;
+  for (const [key, name, color, icon] of CHANNELS) {
+    const n = DATA.leads.filter(l => l.channel === key).length;
+    h += `<button class="chan" onclick="goChannel('${key}')">
+      <span class="ic" style="background:${color}"><svg viewBox="0 0 24 24">${icon}</svg></span>
+      <span><h3>${name}</h3><p>${n} leads available</p></span>
+      <span class="count">${n}</span></button>`;
   }
-  h += '</div>';
   h += `<div class="how"><b>Kaise kaam karta hai?</b><br>
-    1. Channel aur country chuno, lead pasand karo.<br>
-    2. <b>Lead Lo</b> dabao — lead foran tumhari ho jayegi aur baaki sab users ke liye gayab ho jayegi.<br>
-    3. Phir wahi se message karo, tayyar pitch bhi milega.<br>
-    Koi limit nahi — jitni marzi leads lo. Jo pehle le, lead usi ki.</div>`;
-  app.innerHTML = h;
-}
-
-function renderCountries(channel) {
-  const counts = {};
-  for (const l of DATA.leads) if (l.channel === channel) counts[l.country] = (counts[l.country] || 0) + 1;
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  let h = backBtn('Wapas') + `<h2 class="title">${CHANNELS[channel].label} — Country chuno</h2>`;
-  if (!sorted.length) h += '<div class="empty">Is channel par abhi koi lead available nahi.<br>Nayi leads aati rehti hain, thodi der baad check karo.</div>';
-  for (const [country, n] of sorted) {
-    h += `<button class="country" onclick="openCountry('${channel}', this.dataset.c)" data-c="${esc(country)}"><span>${esc(country)}</span><span class="n">${n} leads</span></button>`;
-  }
-  app.innerHTML = h;
-}
-
-function leadCard(l, claimedLead) {
-  const [label, cls] = STATUS[l.status] || STATUS.UNKNOWN;
-  let h = `<div class="card" id="card-${l.id}">
-    <div class="top"><h3>${esc(l.name)}</h3><span class="badge ${cls}">${label}</span></div>
-    <div class="meta">${esc(l.place || '')}${l.country ? ' · ' + esc(l.country) : ''} · ${CHANNELS[l.channel] ? CHANNELS[l.channel].label : l.channel}${l.post_date ? '<br>Post: ' + esc(l.post_date) : ''}${l.type ? '<br>' + esc(l.type) : ''}${l.budget ? '<br>Budget: <span class="budget">' + esc(l.budget) + '</span>' : ''}</div>`;
-  if (claimedLead) h += claimedHtml(claimedLead);
-  else h += `<button class="take" onclick="takeLead(${l.id}, this)">Lead Lo — sirf meri ho jayegi</button>`;
-  h += '</div>';
+    Channel chuno, phir country, phir lead par <b>Lead Lo</b> dabao.
+    Jo lead tum le lo ge, wo baaki sab ke liye gayab ho jayegi aur tumhari <b>Meri Leads</b> mein aa jayegi.
+    Wahan se message bhejo — message tumhari apni WhatsApp se jayega. Limit koi nahi, jitni marzi leads lo.</div>`;
   return h;
 }
 
-function contactLink(l) {
-  if (l.channel === 'whatsapp' && l.wa) {
-    const sep = l.wa.includes('?') ? '&' : '?';
-    return [l.wa + sep + 'text=' + encodeURIComponent(fillPitch(l.pitch)), 'WhatsApp par Message Karo'];
+function channelHtml(channel) {
+  const leads = DATA.leads.filter(l => l.channel === channel);
+  const byCountry = {};
+  for (const l of leads) { const c = l.country || 'Other'; byCountry[c] = (byCountry[c] || 0) + 1; }
+  const countries = Object.entries(byCountry).sort((a, b) => b[1] - a[1]);
+  let h = `<button class="back" onclick="goHome()">← Wapas</button>
+    <h2 class="title">${CH_NAME[channel]} — Country chuno</h2>
+    <input class="search" placeholder="Country search karo…" oninput="filterCountries(this.value)">
+    <div id="countries">`;
+  for (const [c, n] of countries) {
+    h += `<button class="country" data-name="${esc(c.toLowerCase())}" onclick="goCountry('${channel}', this.dataset.c)" data-c="${esc(c)}">${esc(c)}<span>${n}</span></button>`;
   }
-  if (l.channel === 'instagram' && l.handle) return ['https://ig.me/m/' + l.handle, 'Instagram par Message Karo'];
-  if (l.channel === 'threads' && l.handle) return ['https://threads.com/@' + l.handle, 'Threads Profile Kholo'];
-  if (l.channel === 'twitter' && l.handle) return ['https://x.com/' + l.handle, 'X Profile Kholo'];
-  if (l.profile_url) {
-    const u = l.profile_url.startsWith('http') ? l.profile_url : 'https://' + l.profile_url;
-    return [u, 'Profile Kholo'];
-  }
-  if (l.post_link) return [l.post_link, 'Post Kholo'];
-  return null;
-}
-
-function claimedHtml(l) {
-  const c = contactLink(l);
-  let h = '<div class="taken-note">Ye lead ab sirf tumhari hai — baaki sab ke liye gayab ho gayi hai.</div>';
-  if (c) h += `<a class="contact" href="${esc(c[0])}" target="_blank" rel="noopener">${c[1]}</a>`;
-  if (l.pitch) {
-    h += `<div class="pitch" id="pitch-${l.id}">${esc(fillPitch(l.pitch))}</div>
-          <button class="copy" onclick="copyPitch(${l.id})">Pitch Copy Karo</button>`;
-    if (!profile || !profile.name || !profile.number) {
-      h += '<div class="meta" style="margin-top:8px">Pitch mein apna naam/number daalne ke liye home par ja kar profile save karo.</div>';
-    }
-  }
+  h += '</div>';
+  if (!countries.length) h += '<div class="empty">Is channel par abhi koi lead available nahi.<br>Nayi leads har kuch ghante mein aati hain.</div>';
   return h;
 }
-
-function renderLeads(channel, country) {
-  const list = DATA.leads.filter(l => l.channel === channel && l.country === country);
-  let h = backBtn('Countries') + `<h2 class="title">${CHANNELS[channel].label} · ${esc(country)} (${list.length})</h2>`;
-  h += `<input class="search" id="q" placeholder="Naam ya jagah search karo..." oninput="filterLeads()">`;
-  h += '<div id="leadList">';
-  if (!list.length) h += '<div class="empty">Yahan ki saari leads li ja chuki hain.<br>Nayi leads aati rehti hain.</div>';
-  for (const l of list) h += leadCard(l, null);
-  h += '</div>';
-  app.innerHTML = h;
+function filterCountries(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#countries .country').forEach(el => {
+    el.style.display = el.dataset.name.includes(q) ? '' : 'none';
+  });
 }
 
-function renderMy() {
-  let h = backBtn('Wapas') + `<h2 class="title">Meri Leads (${MY.length})</h2>`;
-  if (!MY.length) h += '<div class="empty">Abhi tum ne koi lead nahi li.<br>Jo lead lo ge, wo yahan hamesha rahegi.</div>';
-  for (const l of MY) h += leadCard(l, l);
-  app.innerHTML = h;
+function tagsHtml(l) {
+  let h = '<div class="tags">';
+  h += `<span class="tag">${esc(CH_NAME[l.channel] || l.channel)}</span>`;
+  if (l.status === 'CREATE') h += '<span class="tag create">Website nahi hai — nayi banegi</span>';
+  else if (l.status === 'IMPROVE') h += '<span class="tag improve">Website hai — behtar hogi</span>';
+  if (l.budget) h += `<span class="tag budget">Budget: ${esc(l.budget)}</span>`;
+  return h + '</div>';
 }
 
-function goHome() { view = { name: 'home' }; render(); window.scrollTo(0, 0); }
-function openChannel(ch) { view = { name: 'countries', channel: ch }; render(); window.scrollTo(0, 0); }
-function openCountry(ch, country) { view = { name: 'leads', channel: ch, country }; render(); window.scrollTo(0, 0); }
-document.getElementById('myBtn').onclick = async () => {
-  view = { name: 'my' };
-  render();
-  window.scrollTo(0, 0);
-  await loadMy();
-  if (view.name === 'my') render();
-};
-
-function filterLeads() {
-  const q = document.getElementById('q').value.toLowerCase();
-  const list = DATA.leads.filter(l =>
-    l.channel === view.channel && l.country === view.country &&
-    (l.name.toLowerCase().includes(q) || (l.place || '').toLowerCase().includes(q)));
-  document.getElementById('leadList').innerHTML =
-    list.length ? list.map(l => leadCard(l, null)).join('') : '<div class="empty">Koi lead nahi mili.</div>';
+function countryHtml(channel, country) {
+  const leads = DATA.leads.filter(l => l.channel === channel && (l.country || 'Other') === country);
+  let h = `<button class="back" onclick="goChannel('${channel}')">← Wapas</button>
+    <h2 class="title">${esc(country)} — ${CH_NAME[channel]} (${leads.length})</h2>`;
+  if (!leads.length) h += '<div class="empty">Yahan ki saari leads li ja chuki hain.</div>';
+  for (const l of leads) {
+    h += `<div class="lead" id="lead-${l.id}">
+      <h3>${esc(l.name)}</h3>
+      <div class="meta">${esc(l.place || '')}${l.type ? '<br>' + esc(l.type) : ''}${l.post_date ? '<br>Post: ' + esc(l.post_date) : ''}</div>
+      ${tagsHtml(l)}
+      <button class="take" onclick="takeLead(${l.id}, this)">Lead Lo</button>
+    </div>`;
+  }
+  return h;
 }
 
 async function takeLead(id, btn) {
-  btn.disabled = true;
-  btn.textContent = 'Lead li ja rahi hai...';
-  try {
-    const r = await fetch('/api/claim', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ leadId: id, deviceId }),
-    });
-    const d = await r.json();
-    if (r.ok && d.lead) {
-      DATA.leads = DATA.leads.filter(l => l.id !== id);
-      DATA.available = Math.max(0, DATA.available - 1);
-      DATA.claimed += 1;
-      if (!MY.find(l => l.id === id)) MY.unshift(d.lead);
-      document.getElementById('myCount').textContent = MY.length;
-      const card = document.getElementById('card-' + id);
-      if (card) card.outerHTML = leadCard(d.lead, d.lead);
-      toast('Mubarak! Lead tumhari ho gayi.');
-    } else if (r.status === 409) {
-      DATA.leads = DATA.leads.filter(l => l.id !== id);
-      DATA.available = Math.max(0, DATA.available - 1);
-      const card = document.getElementById('card-' + id);
-      if (card) card.remove();
-      toast('Ye lead kisi aur ne le li hai.');
-    } else {
-      btn.disabled = false;
-      btn.textContent = 'Lead Lo — sirf meri ho jayegi';
-      toast('Masla aa gaya, dobara try karo.');
-    }
-  } catch {
-    btn.disabled = false;
-    btn.textContent = 'Lead Lo — sirf meri ho jayegi';
-    toast('Internet check karke dobara try karo.');
+  btn.disabled = true; btn.textContent = 'Lead li ja rahi hai…';
+  const { status, data } = await api('/api/claim', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ leadId: id, deviceId }),
+  });
+  if (status === 200) {
+    DATA.leads = DATA.leads.filter(l => l.id !== id);
+    DATA.available--; DATA.claimed++;
+    MY.unshift(data.lead);
+    toast('Lead mil gayi! Meri Leads mein hai.');
+    view = { name: 'my' };
+    render();
+  } else if (status === 409) {
+    DATA.leads = DATA.leads.filter(l => l.id !== id);
+    DATA.available--;
+    toast('Ye lead kisi aur ne le li hai.');
+    render();
+  } else if (data.error === 'wa-link-required' || data.error === 'username-required') {
+    await loadMe(); render();
+  } else {
+    toast('Kuch masla hua, dobara try karo.');
+    btn.disabled = false; btn.textContent = 'Lead Lo';
   }
 }
 
-async function copyPitch(id) {
+function contactHtml(l) {
+  let h = '';
+  if (l.channel === 'whatsapp') {
+    if (ME.waLinked) {
+      h += `<button class="contact" id="send-${l.id}" onclick="sendWa(${l.id})">WhatsApp par Message Bhejo</button>`;
+    } else if (l.wa) {
+      h += `<a class="contact" href="${esc(l.wa)}" target="_blank" rel="noopener">WhatsApp par Message Karo</a>`;
+    }
+  } else if (l.channel === 'instagram' && l.handle) {
+    h += `<a class="contact" href="https://ig.me/m/${esc(l.handle)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">Instagram par Message Karo</a>`;
+  } else if (l.channel === 'threads' && l.handle) {
+    h += `<a class="contact" href="https://www.threads.com/@${esc(l.handle)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">Threads Profile Kholo</a>`;
+  } else if (l.channel === 'facebook') {
+    const url = l.profile_url ? (l.profile_url.startsWith('http') ? l.profile_url : 'https://' + l.profile_url) : null;
+    if (url) h += `<a class="contact" href="${esc(url)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">Facebook par Message Karo</a>`;
+  } else if (l.channel === 'twitter' && l.handle) {
+    h += `<a class="contact" href="https://x.com/${esc(l.handle)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">X Profile Kholo</a>`;
+  }
+  return h;
+}
+
+async function sendWa(id) {
+  const btn = document.getElementById('send-' + id);
+  btn.disabled = true; btn.textContent = 'Message ja raha hai…';
+  const { status, data } = await api('/api/send', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ leadId: id, deviceId }),
+  });
+  if (status === 200) {
+    btn.textContent = 'Message bhej diya gaya';
+    toast('Message tumhari WhatsApp se chala gaya.');
+  } else {
+    btn.disabled = false; btn.textContent = 'WhatsApp par Message Bhejo';
+    toast(data.error === 'wa-not-linked' ? 'WhatsApp connect nahi hai — page refresh karo.' : 'Message nahi gaya, dobara try karo.');
+  }
+}
+
+function myHtml() {
+  let h = `<button class="back" onclick="goHome()">← Wapas</button>
+    <h2 class="title">Meri Leads (${MY.length})</h2>`;
+  if (!MY.length) {
+    h += '<div class="empty">Abhi koi lead nahi li.<br>Wapas ja kar pehli lead lo.</div>';
+    return h;
+  }
+  for (const l of MY) {
+    h += `<div class="lead">
+      <h3>${esc(l.name)}</h3>
+      <div class="meta">${esc(l.place || '')}${l.country ? ' · ' + esc(l.country) : ''}${l.phone ? '<br>' + esc(l.phone) : ''}${l.handle ? '<br>@' + esc(l.handle) : ''}</div>
+      ${tagsHtml(l)}
+      ${l.pitch ? `<div class="pitch" id="pitch-${l.id}">${esc(l.pitch)}</div>
+      <button class="copy" onclick="copyPitch(${l.id})">Pitch Copy Karo</button>` : ''}
+      ${contactHtml(l)}
+    </div>`;
+  }
+  return h;
+}
+
+function copyPitch(id, silent) {
   const el = document.getElementById('pitch-' + id);
   if (!el) return;
-  try {
-    await navigator.clipboard.writeText(el.textContent);
-    toast('Pitch copy ho gaya — ab paste karke bhej do.');
-  } catch {
-    toast('Copy nahi hua, text select karke copy karo.');
-  }
+  const text = el.textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  if (!silent) toast('Pitch copy ho gaya — ja kar paste kar do.');
+  else toast('Pitch copy ho gaya — wahan paste karna hai.');
 }
 
-async function refresh() {
-  try {
-    await loadLeads();
-    if (view.name !== 'my') render();
-  } catch {}
-}
+function goHome() { view = { name: 'home' }; render(); window.scrollTo(0, 0); }
+function goChannel(ch) { view = { name: 'channel', channel: ch }; render(); window.scrollTo(0, 0); }
+function goCountry(ch, c) { view = { name: 'country', channel: ch, country: c }; render(); window.scrollTo(0, 0); }
+async function goMy() { await loadMy(); view = { name: 'my' }; render(); window.scrollTo(0, 0); }
 
 (async () => {
-  try {
-    await Promise.all([loadLeads(), loadMy()]);
-    render();
-  } catch {
-    app.innerHTML = '<div class="empty">Leads load nahi huin.<br>Internet check karke page refresh karo.</div>';
-  }
-  setInterval(refresh, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  await loadMe();
+  await loadMy();
+  await load();
+  setInterval(() => { if (ready() && view.name === 'home') load(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ready()) load(); });
 })();
 </script>
 </body>
