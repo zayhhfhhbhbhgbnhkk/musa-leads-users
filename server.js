@@ -81,20 +81,32 @@ async function startWaSession(deviceId, phoneDigits) {
   const existing = waSessions.get(deviceId);
   if (existing && existing.sock) return existing;
   const B = await loadBaileys();
-  const makeWASocket = B.default || B.makeWASocket;
+  const makeWASocket = typeof B.default === 'function' ? B.default
+    : (B.makeWASocket || (B.default && B.default.default));
+  const useMultiFileAuthState = B.useMultiFileAuthState
+    || (B.default && B.default.useMultiFileAuthState);
+  if (typeof makeWASocket !== 'function' || typeof useMultiFileAuthState !== 'function') {
+    throw new Error('baileys import shape: ' + Object.keys(B).join(','));
+  }
   const dir = path.join(SESSIONS_DIR, deviceId);
   fs.mkdirSync(dir, { recursive: true });
-  const { state: authState, saveCreds } = await B.useMultiFileAuthState(dir);
+  const { state: authState, saveCreds } = await useMultiFileAuthState(dir);
   const entry = { sock: null, connecting: true, pairingCode: null, pairingError: null };
   waSessions.set(deviceId, entry);
-  const sock = makeWASocket({
-    auth: authState,
-    logger: silentLogger,
-    printQRInTerminal: false,
-    browser: ['Musa Leads', 'Chrome', '1.0'],
-    syncFullHistory: false,
-    markOnlineOnConnect: false,
-  });
+  let sock;
+  try {
+    sock = makeWASocket({
+      auth: authState,
+      logger: silentLogger,
+      printQRInTerminal: false,
+      browser: ['Musa Leads', 'Chrome', '1.0'],
+      syncFullHistory: false,
+      markOnlineOnConnect: false,
+    });
+  } catch (e) {
+    waSessions.delete(deviceId);
+    throw e;
+  }
   entry.sock = sock;
   sock.ev.on('creds.update', saveCreds);
 
@@ -245,6 +257,7 @@ const server = http.createServer(async (req, res) => {
       try {
         entry = await startWaSession(deviceId, digits);
       } catch (e) {
+        waSessions.delete(deviceId);
         return sendJSON(res, 503, { error: 'wa-unavailable', detail: String((e && e.message) || e) });
       }
       // wait for pairing code
