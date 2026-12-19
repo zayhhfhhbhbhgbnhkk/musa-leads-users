@@ -11,6 +11,13 @@
   header { text-align: center; padding: 14px 0 6px; }
   header h1 { font-size: 30px; color: #0b6e35; letter-spacing: .5px; }
   header p { color: #4a6353; font-size: 14px; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; margin: 4px 0 14px; }
+  .tab { flex: 1; padding: 14px 8px; border-radius: 14px; border: 1.5px solid #cfdfd4; background: #fff; font-size: 15px; font-weight: 800; color: #33503d; cursor: pointer; }
+  .tab.active { background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border-color: transparent; }
+  .tab .n { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 2px; }
+  .locked { background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 34px 20px; text-align: center; }
+  .locked h3 { font-size: 18px; color: #0b6e35; margin-bottom: 8px; }
+  .locked p { font-size: 14px; color: #4a6353; line-height: 1.65; }
   .topbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; gap: 10px; }
   .who { font-size: 13.5px; color: #33503d; }
   .who b { color: #0b6e35; }
@@ -86,7 +93,11 @@ if (!deviceId) {
   localStorage.setItem('musa-leads-device', deviceId);
 }
 let ME = { registered: false };
-let DATA = { total: 0, claimed: 0, available: 0, leads: [] };
+let DATA = {
+  website: { total: 0, claimed: 0, available: 0, leads: [] },
+  tradebull: { total: 0, claimed: 0, available: 0, leads: [] },
+};
+let section = 'website';
 let MY = [];
 let view = { name: 'home' };
 let pairingCode = null;
@@ -111,11 +122,18 @@ async function loadMe() {
 }
 async function load() {
   try {
-    const { data } = await api('/api/leads');
-    if (data && Array.isArray(data.leads)) DATA = data;
+    const { data } = await api('/api/leads?section=website&deviceId=' + encodeURIComponent(deviceId));
+    if (data && Array.isArray(data.leads)) DATA.website = data;
   } catch {}
+  if (ME.tradebullAccess) {
+    try {
+      const { data } = await api('/api/leads?section=tradebull&deviceId=' + encodeURIComponent(deviceId));
+      if (data && Array.isArray(data.leads)) DATA.tradebull = data;
+    } catch {}
+  }
   render();
 }
+function cur() { return DATA[section]; }
 async function loadMy() {
   const { data } = await api('/api/my?deviceId=' + encodeURIComponent(deviceId));
   MY = data.leads || [];
@@ -220,11 +238,36 @@ function topbar() {
   </div>`;
 }
 
+function tabsHtml() {
+  return `<div class="tabs">
+    <button class="tab ${section === 'website' ? 'active' : ''}" onclick="goSection('website')">Website Leads<span class="n">${DATA.website.available} available</span></button>
+    <button class="tab ${section === 'tradebull' ? 'active' : ''}" onclick="goSection('tradebull')">TradeBull Leads<span class="n">${ME.tradebullAccess ? DATA.tradebull.available + ' available' : 'access admin deta hai'}</span></button>
+  </div>`;
+}
+async function goSection(sec) {
+  section = sec;
+  view = { name: 'home' };
+  if (sec === 'tradebull') await loadMe();
+  await load();
+  window.scrollTo(0, 0);
+}
+
 function homeHtml() {
-  let h = topbar();
-  h += `<div class="avail"><div><b>${DATA.available}</b><br><span>leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
-  for (const [key, name, color, icon] of CHANNELS) {
-    const n = DATA.leads.filter(l => l.channel === key).length;
+  let h = topbar() + tabsHtml();
+  if (section === 'tradebull' && !ME.tradebullAccess) {
+    h += `<div class="locked">
+      <h3>TradeBull Leads — Access Band Hai</h3>
+      <p>TradeBull leads ka access har kisi ko nahi milta.<br>
+      Admin jis bande ko access dega, sirf wahi ye leads dekh sakega.<br>
+      Access chahiye to admin se rabta karo.</p>
+    </div>`;
+    return h;
+  }
+  const D = cur();
+  h += `<div class="avail"><div><b>${D.available}</b><br><span>${section === 'tradebull' ? 'TradeBull' : 'website'} leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
+  const chans = section === 'tradebull' ? CHANNELS.filter(c => c[0] === 'whatsapp') : CHANNELS;
+  for (const [key, name, color, icon] of chans) {
+    const n = D.leads.filter(l => l.channel === key).length;
     h += `<button class="chan" onclick="goChannel('${key}')">
       <span class="ic" style="background:${color}"><svg viewBox="0 0 24 24">${icon}</svg></span>
       <span><h3>${name}</h3><p>${n} leads available</p></span>
@@ -238,7 +281,7 @@ function homeHtml() {
 }
 
 function channelHtml(channel) {
-  const leads = DATA.leads.filter(l => l.channel === channel);
+  const leads = cur().leads.filter(l => l.channel === channel);
   const byCountry = {};
   for (const l of leads) { const c = l.country || 'Other'; byCountry[c] = (byCountry[c] || 0) + 1; }
   const countries = Object.entries(byCountry).sort((a, b) => b[1] - a[1]);
@@ -263,6 +306,7 @@ function filterCountries(q) {
 function tagsHtml(l) {
   let h = '<div class="tags">';
   h += `<span class="tag">${esc(CH_NAME[l.channel] || l.channel)}</span>`;
+  if (l.section === 'tradebull') h += '<span class="tag budget">TradeBull</span>';
   if (l.status === 'CREATE') h += '<span class="tag create">Website nahi hai — nayi banegi</span>';
   else if (l.status === 'IMPROVE') h += '<span class="tag improve">Website hai — behtar hogi</span>';
   if (l.budget) h += `<span class="tag budget">Budget: ${esc(l.budget)}</span>`;
@@ -270,7 +314,7 @@ function tagsHtml(l) {
 }
 
 function countryHtml(channel, country) {
-  const leads = DATA.leads.filter(l => l.channel === channel && (l.country || 'Other') === country);
+  const leads = cur().leads.filter(l => l.channel === channel && (l.country || 'Other') === country);
   let h = `<button class="back" onclick="goChannel('${channel}')">← Wapas</button>
     <h2 class="title">${esc(country)} — ${CH_NAME[channel]} (${leads.length})</h2>`;
   if (!leads.length) h += '<div class="empty">Yahan ki saari leads li ja chuki hain.</div>';
@@ -292,17 +336,20 @@ async function takeLead(id, btn) {
     body: JSON.stringify({ leadId: id, deviceId }),
   });
   if (status === 200) {
-    DATA.leads = DATA.leads.filter(l => l.id !== id);
-    DATA.available--; DATA.claimed++;
+    cur().leads = cur().leads.filter(l => l.id !== id);
+    cur().available--; cur().claimed++;
     MY.unshift(data.lead);
     toast('Lead mil gayi! Meri Leads mein hai.');
     view = { name: 'my' };
     render();
   } else if (status === 409) {
-    DATA.leads = DATA.leads.filter(l => l.id !== id);
-    DATA.available--;
+    cur().leads = cur().leads.filter(l => l.id !== id);
+    cur().available--;
     toast('Ye lead kisi aur ne le li hai.');
     render();
+  } else if (data.error === 'tradebull-access-required') {
+    toast('TradeBull access nahi hai — admin se rabta karo.');
+    await loadMe(); view = { name: 'home' }; render();
   } else if (data.error === 'wa-link-required' || data.error === 'username-required') {
     await loadMe(); render();
   } else {

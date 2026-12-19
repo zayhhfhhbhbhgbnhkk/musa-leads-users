@@ -55,7 +55,8 @@ function userStatus(u) {
   return {
     registered: !!u.username, username: u.username || null,
     waLinked: !!u.waLinked, waNumber: u.waNumber || null,
-    exempt: !!u.exempt, claims: (u.claimedIds || []).length,
+    exempt: !!u.exempt, tradebullAccess: !!u.tradebullAccess,
+    claims: (u.claimedIds || []).length,
   };
 }
 
@@ -214,17 +215,35 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (p === '/api/leads' && req.method === 'GET') {
-      const available = state.leads
+      const section = url.searchParams.get('section') === 'tradebull' ? 'tradebull' : 'website';
+      const deviceId = url.searchParams.get('deviceId');
+      if (section === 'tradebull') {
+        const user = validDeviceId(deviceId) ? state.users[deviceId] : null;
+        if (!user || !user.tradebullAccess) {
+          return sendJSON(res, 403, { error: 'tradebull-access-required' });
+        }
+      }
+      const inSection = state.leads.filter((l) => (l.section || 'website') === section);
+      const available = inSection
         .filter((l) => !state.claims[l.id])
         .map((l) => ({
           id: l.id, name: l.name, place: l.place, country: l.country,
           channel: l.channel, status: l.status, type: l.type,
-          budget: l.budget, post_date: l.post_date,
+          budget: l.budget, post_date: l.post_date, section,
         }))
         .sort((a, b) => b.id - a.id);
+      const counts = {};
+      for (const sec of ['website', 'tradebull']) {
+        const all = state.leads.filter((l) => (l.section || 'website') === sec);
+        counts[sec] = {
+          total: all.length,
+          available: all.filter((l) => !state.claims[l.id]).length,
+        };
+      }
       return sendJSON(res, 200, {
-        total: state.leads.length, claimed: Object.keys(state.claims).length,
-        available: available.length, leads: available,
+        section, total: inSection.length,
+        claimed: inSection.filter((l) => state.claims[l.id]).length,
+        available: available.length, leads: available, counts,
       });
     }
 
@@ -301,6 +320,9 @@ const server = http.createServer(async (req, res) => {
       if (!user.waLinked && !user.exempt) return sendJSON(res, 403, { error: 'wa-link-required' });
       const lead = state.leads.find((l) => l.id === id);
       if (!lead) return sendJSON(res, 404, { error: 'lead not found' });
+      if ((lead.section || 'website') === 'tradebull' && !user.tradebullAccess) {
+        return sendJSON(res, 403, { error: 'tradebull-access-required' });
+      }
       if (state.claims[id]) return sendJSON(res, 409, { error: 'taken' });
       const now = new Date().toISOString();
       state.claims[id] = { leadId: id, deviceId, username: user.username, ts: now };
@@ -364,6 +386,7 @@ const server = http.createServer(async (req, res) => {
             deviceId: u.deviceId, username: u.username || '(no username)',
             claims: (u.claimedIds || []).length, waLinked: !!u.waLinked,
             waNumber: u.waNumber || null, exempt: !!u.exempt,
+            tradebullAccess: !!u.tradebullAccess,
             firstSeen: u.firstSeen, lastSeen: u.lastSeen,
             chats: Object.keys(state.conversations[u.deviceId] || {}).length,
           }))
@@ -379,10 +402,19 @@ const server = http.createServer(async (req, res) => {
               username: c.username || (state.users[c.deviceId] || {}).username || '?', ts: c.ts,
             };
           });
+        const sections = {};
+        for (const sec of ['website', 'tradebull']) {
+          const all = state.leads.filter((l) => (l.section || 'website') === sec);
+          sections[sec] = {
+            total: all.length,
+            available: all.filter((l) => !state.claims[l.id]).length,
+            claimed: all.filter((l) => state.claims[l.id]).length,
+          };
+        }
         return sendJSON(res, 200, {
           total: state.leads.length, claimed: Object.keys(state.claims).length,
           available: state.leads.length - Object.keys(state.claims).length,
-          usersCount: users.length, users, recent,
+          sections, usersCount: users.length, users, recent,
         });
       }
       if (body.action === 'set-exempt') {
@@ -391,6 +423,13 @@ const server = http.createServer(async (req, res) => {
         user.exempt = !!body.exempt;
         save();
         return sendJSON(res, 200, { ok: true, username: user.username, exempt: user.exempt });
+      }
+      if (body.action === 'set-tradebull-access') {
+        const user = state.users[body.deviceId];
+        if (!user) return sendJSON(res, 404, { error: 'user not found' });
+        user.tradebullAccess = !!body.access;
+        save();
+        return sendJSON(res, 200, { ok: true, username: user.username, tradebullAccess: user.tradebullAccess });
       }
       if (body.action === 'conversations') {
         const byUser = state.conversations[body.deviceId] || {};

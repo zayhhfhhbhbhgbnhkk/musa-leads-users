@@ -98,10 +98,11 @@ async function loadStats(fromLogin) {
 
 function mainHtml() {
   const s = STATS;
+  const sec = s.sections || { website: {}, tradebull: {} };
   let h = `<div class="stats">
-    <div class="stat"><b>${s.available}</b><span>leads available</span></div>
-    <div class="stat"><b>${s.claimed}</b><span>leads li gayin</span></div>
-    <div class="stat"><b>${s.total}</b><span>total leads</span></div>
+    <div class="stat"><b>${sec.website.available || 0}</b><span>website leads available</span></div>
+    <div class="stat"><b>${sec.tradebull.available || 0}</b><span>TradeBull leads available</span></div>
+    <div class="stat"><b>${s.claimed}</b><span>leads li gayin (total)</span></div>
     <div class="stat"><b>${s.usersCount}</b><span>users</span></div>
   </div>
   <button class="refresh" onclick="loadStats()">Refresh Karo</button>
@@ -113,12 +114,16 @@ function mainHtml() {
       <div class="meta">
         ${u.waLinked ? `<span class="badge b-green">WhatsApp connected ${esc(u.waNumber || '')}</span>` : '<span class="badge b-red">WhatsApp connect nahi</span>'}
         ${u.exempt ? '<span class="badge b-blue">Baghair link ijazat hai</span>' : ''}
+        ${u.tradebullAccess ? '<span class="badge b-green">TradeBull access hai</span>' : '<span class="badge b-red">TradeBull access nahi</span>'}
         <br>Leads leen: <b>${u.claims}</b> · Chats: <b>${u.chats}</b>
         <br>Last active: ${fmt(u.lastSeen)}
       </div>
       <div class="row">
         <button class="btn-chats" onclick="openChats('${esc(u.deviceId)}')">Chats Dekho</button>
         <button class="btn-exempt" onclick="toggleExempt('${esc(u.deviceId)}', ${u.exempt ? 'false' : 'true'})">${u.exempt ? 'Link Lazmi Karo' : 'Baghair Link Ijazat Do'}</button>
+      </div>
+      <div class="row">
+        <button class="btn-exempt" onclick="toggleTradebull('${esc(u.deviceId)}', ${u.tradebullAccess ? 'false' : 'true'})">${u.tradebullAccess ? 'TradeBull Access Band Karo' : 'TradeBull Access Do'}</button>
       </div>
     </div>`;
   }
@@ -135,6 +140,14 @@ async function toggleExempt(deviceId, exempt) {
   const { status, data } = await admin('set-exempt', { deviceId, exempt });
   if (status === 200) {
     toast(exempt ? data.username + ' ko baghair WhatsApp link ijazat mil gayi.' : data.username + ' ke liye WhatsApp link lazmi ho gaya.');
+    loadStats();
+  } else toast('Masla hua, dobara try karo.');
+}
+
+async function toggleTradebull(deviceId, access) {
+  const { status, data } = await admin('set-tradebull-access', { deviceId, access });
+  if (status === 200) {
+    toast(access ? data.username + ' ko TradeBull access mil gaya.' : data.username + ' ka TradeBull access band ho gaya.');
     loadStats();
   } else toast('Masla hua, dobara try karo.');
 }
