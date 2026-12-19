@@ -54,6 +54,13 @@
   .toast.show { transform: translateX(-50%) translateY(0); }
   .how { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-top: 16px; font-size: 13.5px; line-height: 1.65; color: #33503d; }
   .how b { color: #0b6e35; }
+  .profile { background: #fff; border: 1px solid #dcebe0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .profile h3 { font-size: 15px; margin-bottom: 4px; }
+  .profile p { font-size: 13px; color: #4a6353; margin-bottom: 10px; line-height: 1.5; }
+  .profile input { width: 100%; padding: 12px 13px; border: 1px solid #cfdfd4; border-radius: 10px; font-size: 15px; margin-bottom: 9px; }
+  .profile button { width: 100%; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .profile .saved { font-size: 13.5px; color: #33503d; }
+  .profile .saved a { color: #0b6e35; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -95,6 +102,38 @@ if (!deviceId) {
 let DATA = { total: 0, claimed: 0, available: 0, leads: [] };
 let MY = [];
 let view = { name: 'home' };
+let profile = null;
+try { profile = JSON.parse(localStorage.getItem('musa-leads-profile') || 'null'); } catch {}
+let editingProfile = false;
+
+function fillPitch(text) {
+  const name = profile && profile.name ? profile.name : '[Apna Naam]';
+  const number = profile && profile.number ? profile.number : '[Apna Number]';
+  return String(text || '').replaceAll('{{name}}', name).replaceAll('{{number}}', number);
+}
+function profileHtml() {
+  if (profile && profile.name && profile.number && !editingProfile) {
+    return `<div class="profile"><div class="saved">Pitch mein tumhara naam <b>${esc(profile.name)}</b> aur number <b>${esc(profile.number)}</b> jayega. <a onclick="editProfile()">Badlo</a></div></div>`;
+  }
+  return `<div class="profile">
+    <h3>Pehle apna naam aur number likho</h3>
+    <p>Lead ko jo message jayega, us mein yehi naam aur number hoga — taake jawab seedha tumhein aaye.</p>
+    <input id="pName" placeholder="Apna naam (masalan: Ahmed)" value="${esc(profile ? profile.name : '')}">
+    <input id="pNumber" placeholder="Apna WhatsApp number (masalan: 0300 1234567)" value="${esc(profile ? profile.number : '')}">
+    <button onclick="saveProfile()">Save Karo</button>
+  </div>`;
+}
+function editProfile() { editingProfile = true; render(); }
+function saveProfile() {
+  const name = document.getElementById('pName').value.trim();
+  const number = document.getElementById('pNumber').value.trim();
+  if (!name || !number) { toast('Naam aur number dono likho.'); return; }
+  profile = { name, number };
+  localStorage.setItem('musa-leads-profile', JSON.stringify(profile));
+  editingProfile = false;
+  toast('Save ho gaya. Ab pitch mein tumhara naam/number jayega.');
+  render();
+}
 const app = document.getElementById('app');
 
 function esc(s) {
@@ -140,7 +179,8 @@ function render() {
 function renderHome() {
   const counts = {};
   for (const l of DATA.leads) counts[l.channel] = (counts[l.channel] || 0) + 1;
-  let h = `<div class="avail"><div><b>${DATA.available}</b><br><span>leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
+  let h = profileHtml();
+  h += `<div class="avail"><div><b>${DATA.available}</b><br><span>leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
   h += '<div class="channels">';
   for (const ch of Object.keys(CHANNELS)) {
     h += `<button class="chbtn" onclick="openChannel('${ch}')">${icon(ch)}<span class="nm">${CHANNELS[ch].label}</span><span class="ct"><b>${counts[ch] || 0}</b> leads available</span></button>`;
@@ -178,7 +218,10 @@ function leadCard(l, claimedLead) {
 }
 
 function contactLink(l) {
-  if (l.channel === 'whatsapp' && l.wa) return [l.wa, 'WhatsApp par Message Karo'];
+  if (l.channel === 'whatsapp' && l.wa) {
+    const sep = l.wa.includes('?') ? '&' : '?';
+    return [l.wa + sep + 'text=' + encodeURIComponent(fillPitch(l.pitch)), 'WhatsApp par Message Karo'];
+  }
   if (l.channel === 'instagram' && l.handle) return ['https://ig.me/m/' + l.handle, 'Instagram par Message Karo'];
   if (l.channel === 'threads' && l.handle) return ['https://threads.com/@' + l.handle, 'Threads Profile Kholo'];
   if (l.channel === 'twitter' && l.handle) return ['https://x.com/' + l.handle, 'X Profile Kholo'];
@@ -195,8 +238,11 @@ function claimedHtml(l) {
   let h = '<div class="taken-note">Ye lead ab sirf tumhari hai — baaki sab ke liye gayab ho gayi hai.</div>';
   if (c) h += `<a class="contact" href="${esc(c[0])}" target="_blank" rel="noopener">${c[1]}</a>`;
   if (l.pitch) {
-    h += `<div class="pitch" id="pitch-${l.id}">${esc(l.pitch)}</div>
+    h += `<div class="pitch" id="pitch-${l.id}">${esc(fillPitch(l.pitch))}</div>
           <button class="copy" onclick="copyPitch(${l.id})">Pitch Copy Karo</button>`;
+    if (!profile || !profile.name || !profile.number) {
+      h += '<div class="meta" style="margin-top:8px">Pitch mein apna naam/number daalne ke liye home par ja kar profile save karo.</div>';
+    }
   }
   return h;
 }
