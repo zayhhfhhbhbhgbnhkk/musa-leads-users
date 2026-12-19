@@ -84,6 +84,8 @@ const CHANNELS = [
   ['instagram', 'Instagram', '#e1306c', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.3" fill="#fff"/>'],
   ['threads', 'Threads', '#111111', '<path fill="#fff" d="M12 3c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9zm3.6 9.4c-.2-1.7-1.3-2.6-3-2.6-1 0-1.9.4-2.5 1.1l.8.7c.4-.5 1-.8 1.7-.8 1 0 1.7.5 1.9 1.4-.5-.2-1.1-.3-1.7-.3-1.9 0-3.1 1-3.1 2.6 0 1.5 1.1 2.5 2.7 2.5 1.2 0 2.2-.5 2.8-1.5.2.9.9 1.5 1.9 1.5.5 0 1-.2 1.4-.5l-.5-.9c-.2.2-.5.3-.8.3-.6 0-1-.4-1.1-1.1l-.5-2.4zm-3.2 3.5c-.9 0-1.5-.5-1.5-1.3 0-.9.7-1.4 1.9-1.4.6 0 1.2.1 1.7.4-.1 1.3-1 2.3-2.1 2.3z"/>'],
   ['twitter', 'Twitter / X', '#000000', '<path fill="#fff" d="M17.8 4h2.7l-6 6.8L21.5 20h-5.5l-4.3-5.6L6.7 20H4l6.4-7.3L3.7 4h5.7l3.9 5.1L17.8 4zm-1 14.4h1.5L8.6 5.5H7L16.8 18.4z"/>'],
+  ['tiktok', 'TikTok', '#010101', '<path fill="#fff" d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.7-5.7 6.1-5.5v3.1c-1.6-.3-3 .8-3 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-3V3h3.1z"/>'],
+  ['youtube', 'YouTube', '#ff0000', '<path fill="#fff" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15.2V8.8L15.5 12z"/>'],
 ];
 const CH_NAME = Object.fromEntries(CHANNELS.map(c => [c[0], c[1]]));
 
@@ -265,7 +267,7 @@ function homeHtml() {
   }
   const D = cur();
   h += `<div class="avail"><div><b>${D.available}</b><br><span>${section === 'tradebull' ? 'TradeBull' : 'website'} leads abhi available hain</span></div><span class="live"><span class="dot"></span>LIVE</span></div>`;
-  const chans = section === 'tradebull' ? CHANNELS.filter(c => c[0] === 'whatsapp') : CHANNELS;
+  const chans = CHANNELS;
   for (const [key, name, color, icon] of chans) {
     const n = D.leads.filter(l => l.channel === key).length;
     h += `<button class="chan" onclick="goChannel('${key}')">
@@ -376,6 +378,13 @@ function contactHtml(l) {
   } else if (l.channel === 'twitter' && l.handle) {
     h += `<a class="contact" href="https://x.com/${esc(l.handle)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">X Profile Kholo</a>`;
   }
+  if (l.section === 'tradebull' && l.channel !== 'whatsapp') {
+    const post = l.post_link || l.profile_url;
+    if (post) {
+      const url = post.startsWith('http') ? post : 'https://' + post;
+      h += `<a class="contact" href="${esc(url)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">Post Kholo — Comment/DM Karo</a>`;
+    }
+  }
   return h;
 }
 
@@ -398,16 +407,26 @@ async function sendWa(id) {
 function myHtml() {
   let h = `<button class="back" onclick="goHome()">← Wapas</button>
     <h2 class="title">Meri Leads (${MY.length})</h2>`;
+  const needsNumber = MY.some(l => l.pitch && l.pitch.includes('[APNA NUMBER]'));
+  if (needsNumber) {
+    h += `<div class="gate">
+      <h3>Apna WhatsApp number set karo</h3>
+      <p>Comment/DM wale message mein tumhara apna number lazmi jayega, taake trader tumhein WhatsApp kar sake. Number sirf tumhare phone mein save hoga.</p>
+      <input id="mynum" placeholder="Apna WhatsApp number (masalan: +92 300 1234567)" value="${esc(myNumber())}" autocomplete="off">
+      <button onclick="saveMyNumber()">Number Set Karo</button>
+    </div>`;
+  }
   if (!MY.length) {
     h += '<div class="empty">Abhi koi lead nahi li.<br>Wapas ja kar pehli lead lo.</div>';
     return h;
   }
   for (const l of MY) {
+    const shown = l.pitch && myNumber() ? l.pitch.split('[APNA NUMBER]').join(myNumber()) : l.pitch;
     h += `<div class="lead">
       <h3>${esc(l.name)}</h3>
       <div class="meta">${esc(l.place || '')}${l.country ? ' · ' + esc(l.country) : ''}${l.phone ? '<br>' + esc(l.phone) : ''}${l.handle ? '<br>@' + esc(l.handle) : ''}</div>
       ${tagsHtml(l)}
-      ${l.pitch ? `<div class="pitch" id="pitch-${l.id}">${esc(l.pitch)}</div>
+      ${l.pitch ? `<div class="pitch" id="pitch-${l.id}">${esc(shown)}</div>
       <button class="copy" onclick="copyPitch(${l.id})">Pitch Copy Karo</button>` : ''}
       ${contactHtml(l)}
     </div>`;
@@ -415,10 +434,30 @@ function myHtml() {
   return h;
 }
 
+function myNumber() { return (localStorage.getItem('musa-leads-my-number') || '').trim(); }
+function saveMyNumber() {
+  const el = document.getElementById('mynum');
+  if (!el) return;
+  localStorage.setItem('musa-leads-my-number', el.value.trim());
+  toast('Tumhara number set ho gaya — comment/DM mein yehi jayega.');
+  render();
+}
+function filledPitch(text) {
+  if (!text.includes('[APNA NUMBER]')) return text;
+  const n = myNumber();
+  if (!n) return null;
+  return text.split('[APNA NUMBER]').join(n);
+}
 function copyPitch(id, silent) {
   const el = document.getElementById('pitch-' + id);
   if (!el) return;
-  const text = el.textContent;
+  const text = filledPitch(el.textContent);
+  if (text === null) {
+    toast('Pehle upar apna WhatsApp number set karo — comment mein number lazmi jayega.');
+    const inp = document.getElementById('mynum');
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return;
+  }
   if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
   if (!silent) toast('Pitch copy ho gaya — ja kar paste kar do.');
   else toast('Pitch copy ho gaya — wahan paste karna hai.');
