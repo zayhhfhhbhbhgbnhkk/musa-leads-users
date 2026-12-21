@@ -34,8 +34,6 @@
   .gate input { width: 100%; padding: 13px; border: 1px solid #cfdfd4; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
   .gate button { width: 100%; background: linear-gradient(135deg, #0b6e35, #12a150); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
   .gate button:disabled { opacity: .55; }
-  .code { font-size: 34px; font-weight: 900; letter-spacing: 6px; text-align: center; color: #0b6e35; background: #eef7f0; border: 2px dashed #12a150; border-radius: 14px; padding: 16px 6px; margin: 12px 0; }
-  .steps { font-size: 13.5px; color: #33503d; line-height: 1.75; padding-left: 18px; }
   .chan { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #dcebe0; border-radius: 16px; padding: 16px; margin-bottom: 12px; cursor: pointer; width: 100%; text-align: left; }
   .chan:active { transform: scale(.99); }
   .chan .ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
@@ -102,8 +100,6 @@ let DATA = {
 let section = 'website';
 let MY = [];
 let view = { name: 'home' };
-let pairingCode = null;
-let pollTimer = null;
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg) {
@@ -151,25 +147,6 @@ function gateHtml() {
       <button id="unameBtn" onclick="register()">Aage Barho</button>
     </div>`;
   }
-  if (!ME.waLinked && !ME.exempt) {
-    let h = `<div class="gate">
-      <h3>Apni WhatsApp connect karo</h3>
-      <p>Leads lene ke liye apni WhatsApp yahan link karni hogi. Message tumhari apni WhatsApp se jayega.</p>`;
-    if (pairingCode) {
-      h += `<div class="code">${esc(pairingCode)}</div>
-      <ol class="steps">
-        <li>Apne phone par WhatsApp kholo</li>
-        <li>Settings → Linked Devices → Link a Device</li>
-        <li>"Link with phone number instead" par tap karo</li>
-        <li>Upar wala code wahan likho</li>
-      </ol>
-      <p style="margin-top:12px">Code lagate hi ye page khud aage barh jayega…</p>`;
-    } else {
-      h += `<input id="wanum" placeholder="Apna WhatsApp number, country code ke saath (masalan: 923001234567)" inputmode="tel">
-      <button id="waBtn" onclick="connectWa()">Pairing Code Lo</button>`;
-    }
-    return h + '</div>';
-  }
   return '';
 }
 
@@ -187,42 +164,7 @@ async function register() {
   else { toast('Username theek nahi — 3 se 30 harf, sirf letters/numbers.'); btn.disabled = false; btn.textContent = 'Aage Barho'; }
 }
 
-async function connectWa() {
-  const number = document.getElementById('wanum').value.trim();
-  if (!number) { toast('Apna WhatsApp number likho.'); return; }
-  const btn = document.getElementById('waBtn');
-  btn.disabled = true; btn.textContent = 'Code ban raha hai, rukna…';
-  const { status, data } = await api('/api/wa/connect', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ deviceId, number }),
-  });
-  if (status === 200 && data.pairingCode) {
-    pairingCode = data.pairingCode;
-    render();
-    startPoll();
-  } else if (status === 200 && data.linked) {
-    ME.waLinked = true; render();
-  } else {
-    toast('Code nahi bana — number country code ke saath theek likho aur dobara try karo.');
-    btn.disabled = false; btn.textContent = 'Pairing Code Lo';
-  }
-}
-
-function startPoll() {
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
-    const { data } = await api('/api/wa/status?deviceId=' + encodeURIComponent(deviceId));
-    if (data.linked) {
-      clearInterval(pollTimer); pollTimer = null;
-      pairingCode = null;
-      ME.waLinked = true; ME.waNumber = data.number;
-      toast('WhatsApp connect ho gayi!');
-      load();
-    }
-  }, 3000);
-}
-
-function ready() { return ME.registered && (ME.waLinked || ME.exempt); }
+function ready() { return ME.registered; }
 
 function render() {
   const app = document.getElementById('app');
@@ -235,7 +177,7 @@ function render() {
 
 function topbar() {
   return `<div class="topbar">
-    <div class="who">Username: <b>${esc(ME.username || '')}</b>${ME.waLinked ? '<br>WhatsApp connected' : ''}</div>
+    <div class="who">Username: <b>${esc(ME.username || '')}</b></div>
     <button class="mybtn" onclick="goMy()">Meri Leads (${MY.length})</button>
   </div>`;
 }
@@ -278,7 +220,7 @@ function homeHtml() {
   h += `<div class="how"><b>Kaise kaam karta hai?</b><br>
     Channel chuno, phir country, phir lead par <b>Lead Lo</b> dabao.
     Jo lead tum le lo ge, wo baaki sab ke liye gayab ho jayegi aur tumhari <b>Meri Leads</b> mein aa jayegi.
-    Wahan se message bhejo — message tumhari apni WhatsApp se jayega. Limit koi nahi, jitni marzi leads lo.</div>`;
+    Wahan se message karo — button dabate hi tumhari WhatsApp mein message tayyar khul jayega, bas send karna hoga. Limit koi nahi, jitni marzi leads lo.</div>`;
   return h;
 }
 
@@ -352,7 +294,7 @@ async function takeLead(id, btn) {
   } else if (data.error === 'tradebull-access-required') {
     toast('TradeBull access nahi hai — admin se rabta karo.');
     await loadMe(); view = { name: 'home' }; render();
-  } else if (data.error === 'wa-link-required' || data.error === 'username-required') {
+  } else if (data.error === 'username-required') {
     await loadMe(); render();
   } else {
     toast('Kuch masla hua, dobara try karo.');
@@ -363,11 +305,12 @@ async function takeLead(id, btn) {
 function contactHtml(l) {
   let h = '';
   if (l.channel === 'whatsapp') {
-    if (ME.waLinked) {
-      h += `<button class="contact" id="send-${l.id}" onclick="sendWa(${l.id})">WhatsApp par Message Bhejo</button>`;
-    } else if (l.wa) {
-      h += `<a class="contact" href="${esc(l.wa)}" target="_blank" rel="noopener">WhatsApp par Message Karo</a>`;
+    let waUrl = l.wa || null;
+    if (!waUrl && l.phone) {
+      const digits = String(l.phone).replace(/\D/g, '');
+      if (digits) waUrl = 'https://wa.me/' + digits + (l.pitch ? '?text=' + encodeURIComponent(l.pitch) : '');
     }
+    if (waUrl) h += `<a class="contact" href="${esc(waUrl)}" target="_blank" rel="noopener">WhatsApp par Message Karo</a>`;
   } else if (l.channel === 'instagram' && l.handle) {
     h += `<a class="contact" href="https://ig.me/m/${esc(l.handle)}" target="_blank" rel="noopener" onclick="copyPitch(${l.id}, true)">Instagram par Message Karo</a>`;
   } else if (l.channel === 'threads' && l.handle) {
@@ -386,22 +329,6 @@ function contactHtml(l) {
     }
   }
   return h;
-}
-
-async function sendWa(id) {
-  const btn = document.getElementById('send-' + id);
-  btn.disabled = true; btn.textContent = 'Message ja raha hai…';
-  const { status, data } = await api('/api/send', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ leadId: id, deviceId }),
-  });
-  if (status === 200) {
-    btn.textContent = 'Message bhej diya gaya';
-    toast('Message tumhari WhatsApp se chala gaya.');
-  } else {
-    btn.disabled = false; btn.textContent = 'WhatsApp par Message Bhejo';
-    toast(data.error === 'wa-not-linked' ? 'WhatsApp connect nahi hai — page refresh karo.' : 'Message nahi gaya, dobara try karo.');
-  }
 }
 
 function myHtml() {

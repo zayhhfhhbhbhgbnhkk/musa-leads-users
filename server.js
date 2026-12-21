@@ -6,11 +6,9 @@ if (!globalThis.crypto) globalThis.crypto = require('crypto').webcrypto;
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
-const SESSIONS_DIR = path.join(DATA_DIR, 'wa-sessions');
 const ADMIN_SECRET = process.env.ADMIN_SECRET || '';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
-fs.mkdirSync(SESSIONS_DIR, { recursive: true });
 
 let state = { leads: [], claims: {}, users: {}, conversations: {} };
 try {
@@ -54,159 +52,10 @@ function userStatus(u) {
   if (!u) return { registered: false };
   return {
     registered: !!u.username, username: u.username || null,
-    waLinked: !!u.waLinked, waNumber: u.waNumber || null,
-    exempt: !!u.exempt, tradebullAccess: !!u.tradebullAccess,
+    tradebullAccess: !!u.tradebullAccess,
     claims: (u.claimedIds || []).length,
   };
 }
-
-// ---------- WhatsApp linking (Baileys) ----------
-const waSessions = new Map(); // deviceId -> { sock, connecting, pairingCode, pairingError }
-let baileys = null;
-async function loadBaileys() {
-  if (baileys) return baileys;
-  baileys = await import('@whiskeysockets/baileys');
-  return baileys;
-}
-const silentLogger = { level: 'silent', trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {}, child() { return silentLogger; } };
-
-function recordMessage(deviceId, leadId, fromMe, text, ts) {
-  if (!text) return;
-  const byUser = state.conversations[deviceId] || (state.conversations[deviceId] = {});
-  const thread = byUser[leadId] || (byUser[leadId] = []);
-  thread.push({ fromMe: !!fromMe, text: String(text).slice(0, 4000), ts: ts || new Date().toISOString() });
-  if (thread.length > 500) thread.splice(0, thread.length - 500);
-  save();
-}
-
-async function startWaSession(deviceId, phoneDigits) {
-  const existing = waSessions.get(deviceId);
-  if (existing && existing.sock) return existing;
-  const B = await loadBaileys();
-  const makeWASocket = typeof B.default === 'function' ? B.default
-    : (B.makeWASocket || (B.default && B.default.default));
-  const useMultiFileAuthState = B.useMultiFileAuthState
-    || (B.default && B.default.useMultiFileAuthState);
-  if (typeof makeWASocket !== 'function' || typeof useMultiFileAuthState !== 'function') {
-    throw new Error('baileys import shape: ' + Object.keys(B).join(','));
-  }
-  const dir = path.join(SESSIONS_DIR, deviceId);
-  fs.mkdirSync(dir, { recursive: true });
-  const { state: authState, saveCreds } = await useMultiFileAuthState(dir);
-  const entry = { sock: null, connecting: true, pairingCode: null, pairingError: null };
-  waSessions.set(deviceId, entry);
-  let waVersion;
-  try {
-    const v = await B.fetchLatestBaileysVersion();
-    waVersion = v.version;
-  } catch {}
-  let sock;
-  try {
-    sock = makeWASocket({
-      version: waVersion,
-      auth: authState,
-      logger: silentLogger,
-      printQRInTerminal: false,
-      browser: ['Musa Leads', 'Chrome', '1.0'],
-      syncFullHistory: false,
-      markOnlineOnConnect: false,
-    });
-  } catch (e) {
-    waSessions.delete(deviceId);
-    throw e;
-  }
-  entry.sock = sock;
-  sock.ev.on('creds.update', saveCreds);
-
-  if (phoneDigits && !authState.creds.registered) {
-    (async () => {
-      for (let attempt = 0; attempt < 4 && !entry.pairingCode; attempt++) {
-        await new Promise((r) => setTimeout(r, attempt === 0 ? 3000 : 4000));
-        try {
-          entry.pairingCode = await sock.requestPairingCode(phoneDigits);
-          entry.pairingError = null;
-        } catch (e) {
-          entry.pairingError = String((e && e.message) || e);
-        }
-      }
-    })();
-  }
-
-  sock.ev.on('connection.update', (update) => {
-    const { connection, lastDisconnect } = update;
-    if (connection === 'open') {
-      entry.connecting = false;
-      const me = (sock.user && sock.user.id) || '';
-      const number = me.split(':')[0].split('@')[0];
-      const user = state.users[deviceId] || (state.users[deviceId] = { deviceId, claimedIds: [] });
-      user.waLinked = true;
-      user.waNumber = number || user.waNumber || phoneDigits || null;
-      user.lastSeen = new Date().toISOString();
-      save();
-      console.log('WA linked', deviceId, user.waNumber);
-    }
-    if (connection === 'close') {
-      entry.connecting = false;
-      const code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output
-        ? lastDisconnect.error.output.statusCode : null;
-      const loggedOut = code === 401;
-      waSessions.delete(deviceId);
-      if (loggedOut) {
-        const user = state.users[deviceId];
-        if (user) { user.waLinked = false; save(); }
-        try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
-        console.log('WA logged out', deviceId);
-      } else if (authState.creds.registered) {
-        // reconnect quietly (only for already-linked numbers)
-        setTimeout(() => { startWaSession(deviceId, null).catch(() => {}); }, 5000);
-      }
-    }
-  });
-
-  sock.ev.on('messages.upsert', ({ messages }) => {
-    try {
-      const user = state.users[deviceId];
-      if (!user || !user.claimedIds || !user.claimedIds.length) return;
-      const byDigits = new Map();
-      for (const id of user.claimedIds) {
-        const lead = state.leads.find((l) => l.id === id);
-        const d = lead && leadDigits(lead);
-        if (d) byDigits.set(d, id);
-      }
-      for (const msg of messages || []) {
-        if (!msg.message || !msg.key) continue;
-        const jid = msg.key.remoteJid || '';
-        if (!jid.endsWith('@s.whatsapp.net')) continue;
-        const digits = jid.split('@')[0];
-        const leadId = byDigits.get(digits);
-        if (!leadId) continue; // only claimed-lead chats are saved
-        const m = msg.message;
-        const text = m.conversation || (m.extendedTextMessage && m.extendedTextMessage.text)
-          || (m.imageMessage && m.imageMessage.caption) || (m.videoMessage && m.videoMessage.caption) || '';
-        const ts = msg.messageTimestamp
-          ? new Date(Number(msg.messageTimestamp) * 1000).toISOString() : new Date().toISOString();
-        recordMessage(deviceId, leadId, msg.key.fromMe, text, ts);
-      }
-    } catch (e) { console.error('msg capture failed', e); }
-  });
-
-  return entry;
-}
-
-// reconnect previously linked sessions on boot
-(async () => {
-  try {
-    for (const deviceId of fs.readdirSync(SESSIONS_DIR)) {
-      const credsFile = path.join(SESSIONS_DIR, deviceId, 'creds.json');
-      if (!fs.existsSync(credsFile)) continue;
-      let registered = false;
-      try { registered = !!JSON.parse(fs.readFileSync(credsFile, 'utf8')).registered; } catch {}
-      if (registered) {
-        startWaSession(deviceId, null).catch((e) => console.error('WA reconnect failed', deviceId, e.message));
-      }
-    }
-  } catch {}
-})();
 
 // ---------- HTTP API ----------
 const MIME = { '.html': 'text/html; charset=utf-8' };
@@ -274,41 +123,6 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 200, userStatus(state.users[deviceId]));
     }
 
-    if (p === '/api/wa/connect' && req.method === 'POST') {
-      const body = await readBody(req);
-      const deviceId = body.deviceId;
-      const digits = String(body.number || '').replace(/\D/g, '');
-      if (!validDeviceId(deviceId)) return sendJSON(res, 400, { error: 'bad device' });
-      const user = state.users[deviceId];
-      if (!user || !user.username) return sendJSON(res, 403, { error: 'username-required' });
-      if (user.waLinked) return sendJSON(res, 200, { ok: true, linked: true, number: user.waNumber });
-      if (digits.length < 10 || digits.length > 15) return sendJSON(res, 400, { error: 'bad number' });
-      let entry;
-      try {
-        entry = await startWaSession(deviceId, digits);
-      } catch (e) {
-        waSessions.delete(deviceId);
-        return sendJSON(res, 503, { error: 'wa-unavailable', detail: String((e && e.message) || e) });
-      }
-      // wait for pairing code (retries happen server-side)
-      for (let i = 0; i < 70 && !entry.pairingCode; i++) {
-        await new Promise((r) => setTimeout(r, 500));
-      }
-      if (entry.pairingCode) return sendJSON(res, 200, { ok: true, pairingCode: entry.pairingCode });
-      return sendJSON(res, 502, { error: 'pairing-failed', detail: entry.pairingError || 'timeout' });
-    }
-
-    if (p === '/api/wa/status' && req.method === 'GET') {
-      const deviceId = url.searchParams.get('deviceId');
-      if (!validDeviceId(deviceId)) return sendJSON(res, 400, { error: 'bad device' });
-      const user = state.users[deviceId];
-      const entry = waSessions.get(deviceId);
-      return sendJSON(res, 200, {
-        linked: !!(user && user.waLinked), number: (user && user.waNumber) || null,
-        connecting: !!(entry && entry.connecting), exempt: !!(user && user.exempt),
-      });
-    }
-
     if (p === '/api/claim' && req.method === 'POST') {
       const body = await readBody(req);
       const id = Number(body.leadId);
@@ -317,7 +131,6 @@ const server = http.createServer(async (req, res) => {
       if (!validDeviceId(deviceId)) return sendJSON(res, 400, { error: 'bad device' });
       const user = state.users[deviceId];
       if (!user || !user.username) return sendJSON(res, 403, { error: 'username-required' });
-      if (!user.waLinked && !user.exempt) return sendJSON(res, 403, { error: 'wa-link-required' });
       const lead = state.leads.find((l) => l.id === id);
       if (!lead) return sendJSON(res, 404, { error: 'lead not found' });
       if ((lead.section || 'website') === 'tradebull' && !user.tradebullAccess) {
@@ -330,30 +143,6 @@ const server = http.createServer(async (req, res) => {
       user.lastSeen = now;
       save();
       return sendJSON(res, 200, { ok: true, lead });
-    }
-
-    if (p === '/api/send' && req.method === 'POST') {
-      const body = await readBody(req);
-      const id = Number(body.leadId);
-      const deviceId = body.deviceId;
-      if (!validDeviceId(deviceId)) return sendJSON(res, 400, { error: 'bad device' });
-      const user = state.users[deviceId];
-      if (!user || !user.claimedIds || !user.claimedIds.includes(id)) {
-        return sendJSON(res, 403, { error: 'not-your-lead' });
-      }
-      const lead = state.leads.find((l) => l.id === id);
-      const digits = lead && leadDigits(lead);
-      if (!lead || !digits) return sendJSON(res, 400, { error: 'no whatsapp number' });
-      const entry = waSessions.get(deviceId);
-      if (!user.waLinked || !entry || !entry.sock) return sendJSON(res, 403, { error: 'wa-not-linked' });
-      const text = lead.pitch || '';
-      try {
-        await entry.sock.sendMessage(digits + '@s.whatsapp.net', { text });
-      } catch (e) {
-        return sendJSON(res, 502, { error: 'send-failed', detail: String((e && e.message) || e) });
-      }
-      recordMessage(deviceId, id, true, text, new Date().toISOString());
-      return sendJSON(res, 200, { ok: true });
     }
 
     if (p === '/api/my' && req.method === 'GET') {
@@ -384,8 +173,7 @@ const server = http.createServer(async (req, res) => {
         const users = Object.values(state.users)
           .map((u) => ({
             deviceId: u.deviceId, username: u.username || '(no username)',
-            claims: (u.claimedIds || []).length, waLinked: !!u.waLinked,
-            waNumber: u.waNumber || null, exempt: !!u.exempt,
+            claims: (u.claimedIds || []).length,
             tradebullAccess: !!u.tradebullAccess,
             firstSeen: u.firstSeen, lastSeen: u.lastSeen,
             chats: Object.keys(state.conversations[u.deviceId] || {}).length,
@@ -417,13 +205,6 @@ const server = http.createServer(async (req, res) => {
           sections, usersCount: users.length, users, recent,
         });
       }
-      if (body.action === 'set-exempt') {
-        const user = state.users[body.deviceId];
-        if (!user) return sendJSON(res, 404, { error: 'user not found' });
-        user.exempt = !!body.exempt;
-        save();
-        return sendJSON(res, 200, { ok: true, username: user.username, exempt: user.exempt });
-      }
       if (body.action === 'set-tradebull-access') {
         const user = state.users[body.deviceId];
         if (!user) return sendJSON(res, 404, { error: 'user not found' });
@@ -454,9 +235,6 @@ const server = http.createServer(async (req, res) => {
           for (const id of u.claimedIds || []) delete state.claims[id];
           delete state.users[body.deviceId];
           delete state.conversations[body.deviceId];
-          const entry = waSessions.get(body.deviceId);
-          if (entry && entry.sock) { try { entry.sock.end(); } catch {} waSessions.delete(body.deviceId); }
-          try { fs.rmSync(path.join(SESSIONS_DIR, body.deviceId), { recursive: true, force: true }); } catch {}
           save();
         }
         return sendJSON(res, 200, { ok: true, removed: u ? 1 : 0 });

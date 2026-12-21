@@ -1,1 +1,11 @@
-{"dependencies":{"@whiskeysockets/baileys":"^6.7.18"},"engines":{"node":">=20"},"name":"musa-leads-users","private":true,"scripts":{"start":"node server.js"},"version":"2.0.1"}
+{
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "musa-leads-users",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "3.0.0"
+}
