@@ -7,25 +7,56 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const ADMIN_SECRET = process.env.ADMIN_SECRET || '';
+const ADMIN_SECRET_HASH = process.env.ADMIN_SECRET_HASH || '';
+const crypto = require('crypto');
+function adminKeyOk(key) {
+  if (!key) return false;
+  if (ADMIN_SECRET_HASH) {
+    return crypto.createHash('sha256').update(String(key)).digest('hex') === ADMIN_SECRET_HASH;
+  }
+  return !!ADMIN_SECRET && key === ADMIN_SECRET;
+}
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 let state = { leads: [], claims: {}, users: {}, conversations: {} };
-try {
-  const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-  if (parsed && Array.isArray(parsed.leads)) state = parsed;
-} catch {}
-state.conversations = state.conversations || {};
+let mongoCol = null;
+async function initState() {
+  if (process.env.MONGODB_URI) {
+    const { MongoClient } = require('mongodb');
+    const client = new MongoClient(process.env.MONGODB_URI);
+    await client.connect();
+    mongoCol = client.db('musa-leads').collection('state');
+    const doc = await mongoCol.findOne({ _id: 'state' });
+    if (doc && Array.isArray(doc.leads)) {
+      state = { leads: doc.leads, claims: doc.claims || {}, users: doc.users || {}, conversations: {} };
+    }
+    console.log('state loaded from MongoDB, leads:', state.leads.length);
+    return;
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    if (parsed && Array.isArray(parsed.leads)) state = parsed;
+  } catch {}
+  state.conversations = state.conversations || {};
+}
 
 let saveTimer = null;
 function save() {
   if (saveTimer) return;
-  saveTimer = setTimeout(() => {
+  saveTimer = setTimeout(async () => {
     saveTimer = null;
     try {
-      const tmp = STATE_FILE + '.tmp';
-      fs.writeFileSync(tmp, JSON.stringify(state));
-      fs.renameSync(tmp, STATE_FILE);
+      if (mongoCol) {
+        await mongoCol.replaceOne(
+          { _id: 'state' },
+          { _id: 'state', leads: state.leads, claims: state.claims, users: state.users },
+          { upsert: true });
+      } else {
+        const tmp = STATE_FILE + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify(state));
+        fs.renameSync(tmp, STATE_FILE);
+      }
     } catch (e) { console.error('save failed', e); }
   }, 200);
 }
@@ -157,7 +188,7 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/admin' && req.method === 'POST') {
       const body = await readBody(req);
-      if (!ADMIN_SECRET || body.key !== ADMIN_SECRET) return sendJSON(res, 401, { error: 'bad key' });
+      if (!adminKeyOk(body.key)) return sendJSON(res, 401, { error: 'bad key' });
       if (body.action === 'add-leads') {
         const incoming = Array.isArray(body.leads) ? body.leads : [];
         const byId = new Map(state.leads.map((l) => [l.id, l]));
@@ -273,4 +304,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log('musa-leads-users listening on', PORT));
+initState()
+  .then(() => server.listen(PORT, () => console.log('musa-leads-users listening on', PORT)))
+  .catch((e) => { console.error('init failed', e); process.exit(1); });
